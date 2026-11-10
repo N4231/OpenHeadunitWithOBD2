@@ -1032,6 +1032,61 @@ class SettingsFragment : Fragment() {
             }
         ))
 
+        items.add(SettingItem.ToggleSettingEntry(
+            stableId = "useObd2",
+            nameResId = 0,
+            nameOverride = "Use OBD2 Adapter",
+            descriptionOverride = "Connect to an ELM327 compatible Bluetooth OBD2 adapter to provide vehicle speed to Android Auto.",
+            descriptionResId = null,
+            isChecked = pending.useObd2 ?: settings.useObd2,
+            onCheckedChanged = { isChecked ->
+                pending.useObd2 = isChecked
+                checkChanges()
+                updateSettingsList()
+            }
+        ))
+
+        items.add(SettingItem.SettingEntry(
+            stableId = "obd2Address",
+            nameResId = 0,
+            nameOverride = "OBD2 Bluetooth Device",
+            value = pending.obd2Address?.takeIf { it.isNotEmpty() } ?: "Not Selected",
+            onClick = {
+                if (androidx.core.content.ContextCompat.checkSelfPermission(requireContext(), android.Manifest.permission.BLUETOOTH_CONNECT) != android.content.pm.PackageManager.PERMISSION_GRANTED) {
+                    com.andrerinas.openheadunit.utils.ToastUtils.showToast(requireContext(), "Bluetooth permission required", android.widget.Toast.LENGTH_SHORT)
+                } else {
+                    val bluetoothAdapter = com.andrerinas.openheadunit.utils.BluetoothHelper.getBluetoothAdapter(requireContext())
+                    val bondedDevices = bluetoothAdapter?.bondedDevices?.toList() ?: emptyList()
+                    val deviceNames = bondedDevices.map { it.name ?: it.address }
+                    val deviceAddresses = bondedDevices.map { it.address }
+
+                    val currentIndex = deviceAddresses.indexOf(pending.obd2Address ?: "").coerceAtLeast(0)
+
+                    com.google.android.material.dialog.MaterialAlertDialogBuilder(requireContext(), R.style.DarkAlertDialog)
+                        .setTitle("Select OBD2 Adapter")
+                        .setSingleChoiceItems(deviceNames.toTypedArray(), currentIndex) { dialog, which ->
+                            pending.obd2Address = deviceAddresses[which]
+                            settings.obd2Address = deviceAddresses[which]
+                            checkChanges()
+                            dialog.dismiss()
+                            updateSettingsList()
+                        }
+                        .setNegativeButton(android.R.string.cancel, null)
+                        .show()
+                }
+            }
+        ))
+
+        items.add(SettingItem.SettingEntry(
+            stableId = "testObd2",
+            nameResId = 0,
+            nameOverride = "Test OBD2 Connection",
+            value = "Click to test speed reading",
+            onClick = {
+                showObd2TestDialog()
+            }
+        ))
+
         // --- Wireless Connection ---
         items.add(SettingItem.CategoryHeader("wirelessConnection", R.string.category_wireless))
 
@@ -5400,6 +5455,73 @@ class SettingsFragment : Fragment() {
                         .show()
                 }
             )
+        }
+    }
+
+    private fun showObd2TestDialog() {
+        val address = pending.obd2Address.orEmpty()
+        if (address.isEmpty() || address == "00:00:00:00:00:00") {
+            com.andrerinas.openheadunit.utils.ToastUtils.showToast(requireContext(), "Please select an OBD2 device first.", android.widget.Toast.LENGTH_SHORT)
+            return
+        }
+
+        val layout = android.widget.LinearLayout(requireContext()).apply {
+            orientation = android.widget.LinearLayout.VERTICAL
+            setPadding(60, 40, 60, 40)
+        }
+        val statusText = android.widget.TextView(requireContext()).apply { text = "Status: Starting..." ; textSize = 16f }
+        val speedText = android.widget.TextView(requireContext()).apply { text = "Speed: 0 km/h" ; textSize = 18f; setPadding(0, 20, 0, 0) }
+        val errorText = android.widget.TextView(requireContext()).apply { text = "" ; setTextColor(android.graphics.Color.RED); setPadding(0, 20, 0, 0) }
+
+        layout.addView(statusText)
+        layout.addView(speedText)
+        layout.addView(errorText)
+
+        val dialog = com.google.android.material.dialog.MaterialAlertDialogBuilder(requireContext(), R.style.DarkAlertDialog)
+            .setTitle("OBD2 Connection Test")
+            .setView(layout)
+            .setPositiveButton("Stop Test") { _, _ -> }
+            .setCancelable(false)
+            .create()
+
+        dialog.show()
+
+        val obdIntent = android.content.Intent(requireContext(), com.andrerinas.openheadunit.aap.Elm327Service::class.java).apply {
+            putExtra(com.andrerinas.openheadunit.aap.Elm327Service.EXTRA_DEVICE_ADDRESS, address)
+        }
+
+        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.O) {
+            requireContext().startForegroundService(obdIntent)
+        } else {
+            requireContext().startService(obdIntent)
+        }
+
+        val job = kotlinx.coroutines.SupervisorJob()
+        val scope = kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.Main + job)
+
+        scope.launch {
+            com.andrerinas.openheadunit.aap.Elm327Service.connectionState.collect { connected ->
+                statusText.text = if (connected) "Status: Connected" else "Status: Disconnected"
+            }
+        }
+        scope.launch {
+            com.andrerinas.openheadunit.aap.Elm327Service.currentVehicleSpeed.collect { speed ->
+                speedText.text = "Speed: $speed km/h"
+            }
+        }
+        scope.launch {
+            com.andrerinas.openheadunit.aap.Elm327Service.errorMessage.collect { err ->
+                if (!err.isNullOrEmpty()) {
+                    errorText.text = "Error: $err"
+                } else {
+                    errorText.text = ""
+                }
+            }
+        }
+
+        dialog.setOnDismissListener {
+            job.cancel()
+            requireContext().stopService(android.content.Intent(requireContext(), com.andrerinas.openheadunit.aap.Elm327Service::class.java))
         }
     }
 }

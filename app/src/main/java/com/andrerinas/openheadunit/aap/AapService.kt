@@ -1230,6 +1230,7 @@ class AapService : Service() {
         StationStandDown.restore(this)
         setupCarMode()
         setupNightMode()
+
         commManager.onSessionFailure = { reason ->
             emitSessionState(SessionStateIntent.STATE_FAILED, reason)
             projectingSinceMs = 0L
@@ -1821,6 +1822,7 @@ class AapService : Service() {
      * 4. Scheduling a reconnect attempt if applicable (see [scheduleReconnectIfNeeded])
      */
     private fun onDisconnected(state: CommManager.ConnectionState.Disconnected) {
+        stopService(Intent(this, Elm327Service::class.java))
         // A failed USB open has no live AAP resources to retire. Its Save loop and fallback
         // still own recovery; an end after the open has run onConnected and needs the full cleanup.
         if (!state.hadPhysicalConnection && state.settingsRetryOwner?.acceptsSettingsRestart(state) == true) return
@@ -3481,6 +3483,7 @@ class AapService : Service() {
     override fun onDestroy() {
         closeRetainedHct()
         AppLog.i("AapService destroying... (wakeLock held=${bootWakeLock?.isHeld == true})")
+        stopService(Intent(this, Elm327Service::class.java))
         FloatingButtonManager.removeOverlay(this)
         stopForegroundForShutdown()
         deviceHackManager?.stop()
