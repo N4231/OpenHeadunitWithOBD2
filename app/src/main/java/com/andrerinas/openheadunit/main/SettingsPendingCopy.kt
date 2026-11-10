@@ -49,6 +49,8 @@ class SettingsPendingCopy {
     var showToastMessages: Boolean? = null
     var screenOrientation: Settings.ScreenOrientation? = null
     var appLanguage: String? = null
+    var useObd2: Boolean? = null
+    var obd2Address: String? = null
     var autoRestartWifi: Boolean? = null
     var narrowBandProfileCap: Boolean? = null
     var debugVideoLowLatency: Boolean? = null
@@ -141,6 +143,8 @@ class SettingsPendingCopy {
         showToastMessages = settings.showToastMessages
         screenOrientation = settings.screenOrientation
         appLanguage = settings.appLanguage
+        useObd2 = settings.useObd2
+        obd2Address = settings.obd2Address
         autoRestartWifi = settings.autoRestartWifiWhenP2pStuck
         narrowBandProfileCap = settings.narrowBandProfileCap
         debugVideoLowLatency = settings.debugVideoLowLatency
@@ -204,6 +208,8 @@ class SettingsPendingCopy {
         showNavigationNotifications != settings.showNavigationNotifications ||
         syncMediaSessionAaMetadata != settings.syncMediaSessionWithAaMetadata ||
         autoResumePlaybackOnReconnect != settings.autoResumePlaybackOnReconnect ||
+        useObd2 != settings.useObd2 ||
+        obd2Address != settings.obd2Address ||
         resolution != settings.resolutionId ||
         dpi != settings.dpiPixelDensity ||
         pixelAspectRatioE4 != settings.pixelAspectRatioE4 ||

@@ -23,6 +23,8 @@ import com.andrerinas.openheadunit.utils.HeadUnitScreenConfig
 import com.andrerinas.openheadunit.utils.Settings
 import com.andrerinas.openheadunit.utils.VideoFallbackPolicy
 import com.andrerinas.openheadunit.utils.Utils
+import kotlinx.coroutines.*
+import kotlinx.coroutines.flow.collectLatest
 
 interface AapControl {
     fun execute(message: AapMessage): Int
@@ -254,6 +256,9 @@ internal class AapControlSensor(
         private val context: Context,
         private val settings: Settings): AapControl {
 
+    private val sensorScope = CoroutineScope(Dispatchers.IO + SupervisorJob())
+    private var speedJob: Job? = null
+
     override fun execute(message: AapMessage): Int {
         when (message.type) {
             Sensors.SensorsMsgType.SENSOR_STARTREQUEST_VALUE -> {
@@ -276,28 +281,106 @@ internal class AapControlSensor(
         aapTransport.send(msg)
         aapTransport.startSensor(request.type.number)
 
-        if (request.type == Sensors.SensorType.NIGHT) {
-            AppLog.i("Night sensor requested. Triggering immediate update.")
-            val intent = Intent(AapService.ACTION_REQUEST_NIGHT_MODE_UPDATE)
-            intent.setPackage(context.packageName)
-            context.sendBroadcast(intent)
-        }
+        val sensorManager = context.getSystemService(Context.SENSOR_SERVICE) as android.hardware.SensorManager
 
-        if (request.type == Sensors.SensorType.LOCATION && settings.useGpsForNavigation) {
-            // The phone only accepts LOCATION events once this request has been answered, which
-            // can land well after TransportStarted (CommManager's own post-handshake flush can
-            // race this and lose). This is the actual earliest point sending can succeed.
-            //
-            // currentGpsFix, not currentLocation: only this head unit's own GPS may be sent as the
-            // car's position. A unit with no antenna attached passes every gate here and never
-            // locks, and the broader accessor would hand it a network fix to send instead.
-            val fix = LocationHolder.currentGpsFix(context)
-            if (fix != null) {
-                val sentOnWire = aapTransport.send(LocationUpdateEvent(fix))
-                AppLog.i("LOCATION sensor requested. Sending current fix immediately. sentOnWire=$sentOnWire")
-            } else {
-                AppLog.i("LOCATION sensor requested. No recent GPS fix to prime with.")
+        when (request.type) {
+            Sensors.SensorType.NIGHT -> {
+                AppLog.i("Night sensor requested. Triggering immediate update.")
+                val intent = Intent(AapService.ACTION_REQUEST_NIGHT_MODE_UPDATE)
+                intent.setPackage(context.packageName)
+                context.sendBroadcast(intent)
             }
+            Sensors.SensorType.CAR_SPEED, Sensors.SensorType.DEAD_RECONING -> {
+                if (settings.useObd2) {
+                    val obdAddress = settings.obd2Address
+                    if (obdAddress.isNotEmpty() && obdAddress != "00:00:00:00:00:00") {
+                        val obdIntent = Intent(context, Elm327Service::class.java).apply {
+                            putExtra(Elm327Service.EXTRA_DEVICE_ADDRESS, obdAddress)
+                        }
+                        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.O) {
+                            context.startForegroundService(obdIntent)
+                        } else {
+                            context.startService(obdIntent)
+                        }
+                    }
+
+                    speedJob?.cancel()
+                    speedJob = sensorScope.launch {
+                        Elm327Service.currentVehicleSpeed.collect { speed ->
+                            if (!aapTransport.isAlive) {
+                                this@launch.cancel()
+                                return@collect
+                            }
+                            aapTransport.send(com.andrerinas.openheadunit.aap.protocol.messages.SpeedEvent(speed))
+                            aapTransport.send(com.andrerinas.openheadunit.aap.protocol.messages.DeadReckoningEvent(speed))
+                        }
+                    }
+                }
+            }
+            Sensors.SensorType.LOCATION -> {
+                if (settings.useGpsForNavigation) {
+                    val fix = com.andrerinas.openheadunit.location.LocationHolder.currentGpsFix(context)
+                    if (fix != null) {
+                        val sentOnWire = aapTransport.send(com.andrerinas.openheadunit.aap.protocol.messages.LocationUpdateEvent(fix))
+                        AppLog.i("LOCATION sensor requested. Sending current fix immediately. sentOnWire=$sentOnWire")
+                    } else {
+                        AppLog.i("LOCATION sensor requested. No recent GPS fix to prime with.")
+                    }
+                }
+            }
+            Sensors.SensorType.COMPASS -> {
+                val sensor = sensorManager.getDefaultSensor(android.hardware.Sensor.TYPE_ROTATION_VECTOR)
+                if (sensor != null) {
+                    sensorManager.registerListener(object : android.hardware.SensorEventListener {
+                        override fun onSensorChanged(event: android.hardware.SensorEvent) {
+                            if (!aapTransport.isAlive) {
+                                sensorManager.unregisterListener(this)
+                                return
+                            }
+                            val rotationMatrix = FloatArray(9)
+                            android.hardware.SensorManager.getRotationMatrixFromVector(rotationMatrix, event.values)
+                            val orientation = FloatArray(3)
+                            android.hardware.SensorManager.getOrientation(rotationMatrix, orientation)
+                            val bearing = Math.toDegrees(orientation[0].toDouble()).toFloat()
+                            val pitch = Math.toDegrees(orientation[1].toDouble()).toFloat()
+                            val roll = Math.toDegrees(orientation[2].toDouble()).toFloat()
+                            aapTransport.send(com.andrerinas.openheadunit.aap.protocol.messages.CompassEvent(bearing, pitch, roll))
+                        }
+                        override fun onAccuracyChanged(s: android.hardware.Sensor, a: Int) {}
+                    }, sensor, 100_000)
+                }
+            }
+            Sensors.SensorType.ACCEL -> {
+                val sensor = sensorManager.getDefaultSensor(android.hardware.Sensor.TYPE_ACCELEROMETER)
+                if (sensor != null) {
+                    sensorManager.registerListener(object : android.hardware.SensorEventListener {
+                        override fun onSensorChanged(event: android.hardware.SensorEvent) {
+                            if (!aapTransport.isAlive) {
+                                sensorManager.unregisterListener(this)
+                                return
+                            }
+                            aapTransport.send(com.andrerinas.openheadunit.aap.protocol.messages.AccelEvent(event.values[0], event.values[1], event.values[2]))
+                        }
+                        override fun onAccuracyChanged(s: android.hardware.Sensor, a: Int) {}
+                    }, sensor, 100_000)
+                }
+            }
+            Sensors.SensorType.GYRO -> {
+                val sensor = sensorManager.getDefaultSensor(android.hardware.Sensor.TYPE_GYROSCOPE)
+                if (sensor != null) {
+                    sensorManager.registerListener(object : android.hardware.SensorEventListener {
+                        override fun onSensorChanged(event: android.hardware.SensorEvent) {
+                            if (!aapTransport.isAlive) {
+                                sensorManager.unregisterListener(this)
+                                return
+                            }
+                            aapTransport.send(com.andrerinas.openheadunit.aap.protocol.messages.GyroEvent(event.values[0], event.values[1], event.values[2]))
+                        }
+                        override fun onAccuracyChanged(s: android.hardware.Sensor, a: Int) {}
+                    }, sensor, 100_000)
+                }
+            }
+            else -> {}
         }
         return 0
     }

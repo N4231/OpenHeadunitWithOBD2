@@ -81,6 +81,14 @@ class Settings(private val context: Context) {
             prefs.edit().putStringSet("network-addresses", addrs).apply()
         }
 
+    var obd2Address: String
+        get() = prefs.getString("obd2-address", "00:00:00:00:00:00")!!
+        set(value) = prefs.edit().putString("obd2-address", value).apply()
+
+    var useObd2: Boolean
+        get() = prefs.getBoolean("use-obd2", true)
+        set(value) = prefs.edit().putBoolean("use-obd2", value).apply()
+
     var bluetoothAddress: String
         get() = prefs.getString("bt-address", "")!!
             .let { if (BluetoothAddressSeedPolicy.isLegacyDefault(it)) "" else it }
