@@ -259,7 +259,7 @@ class ClassicObdConnection(private val device: BluetoothDevice) : ObdConnection 
         val buffer = StringBuilder()
         while (true) {
             val b = inputStream?.read() ?: -1
-            if (b == -1) break
+            if (b == -1) throw IOException("Connection lost")
             val c = b.toChar()
             if (c == '>') break
             buffer.append(c)
