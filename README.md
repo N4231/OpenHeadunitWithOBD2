@@ -1,7 +1,8 @@
-# Open Headunit
+# Open Headunit (Custom Mod)
 
-<a href='https://play.google.com/store/apps/details?id=com.andrerinas.headunitrevived'><img alt='Get it on Google Play' src='https://play.google.com/intl/en_us/badges/static/images/badges/en_badge_web_generic.png' width="200"/></a>
-<a href='http://www.amazon.com/gp/mas/dl/android?p=com.andrerinas.headunitrevived'><img alt='Available at Amazon Appstore' src='https://images-na.ssl-images-amazon.com/images/G/01/mobile-apps/devportal2/res/images/amazon-appstore-badge-english-black.png' width="200"/></a>
+> [!WARNING]
+> <h3 style="color:red">This is NOT the original Open Headunit.</h3>
+> <p style="color:red">This is a custom fork with added OBD2 and sensor support. Please DO NOT report bugs from this version to the original repository.</p>
 
 <p align="center">
     <img src="https://github.com/user-attachments/assets/579b7b03-23e0-4eda-a05d-c51d28a72113"
@@ -12,7 +13,7 @@
 Open Headunit is an Android app that allows you to turn your Android tablet or phone into an Android Auto receiver. This project is a revived version of the original headunit project by the great Michael Reid. The original project can be found here:
 https://github.com/mikereidis/headunit
 
-It runs on Android 4.1 and newer (Android 5.0 and newer for the Play Store build). Besides the stores above, you can download APKs from the [Releases page](https://github.com/andreknieriem/open-headunit/releases).
+It runs on Android 4.1 and newer (Android 5.0 and newer for the Play Store build). You can download APKs from the [Releases page](https://github.com/andreknieriem/open-headunit/releases).
 
 **Contents:** [How to use](#how-to-use) · [Known Issues](#known-issues) · [Planned](#planned) · [Changelog](#changelog) · [Contributing](#contributing)
 
