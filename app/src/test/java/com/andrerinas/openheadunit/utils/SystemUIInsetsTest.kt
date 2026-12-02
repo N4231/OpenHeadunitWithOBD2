@@ -2,6 +2,7 @@ package com.andrerinas.openheadunit.utils
 
 import android.app.Activity
 import android.app.Application
+import android.app.KeyguardManager
 import android.content.Context
 import android.content.ContextWrapper
 import android.view.View
@@ -13,6 +14,8 @@ import com.andrerinas.openheadunit.App
 import com.andrerinas.openheadunit.AppComponent
 import com.andrerinas.openheadunit.aap.AapTransport
 import com.andrerinas.openheadunit.aap.AudioSessionConfig
+import com.andrerinas.openheadunit.aap.GalProfile
+import com.andrerinas.openheadunit.aap.galTestContract
 import com.andrerinas.openheadunit.aap.protocol.Channel
 import com.andrerinas.openheadunit.aap.protocol.messages.ServiceDiscoveryResponse
 import com.andrerinas.openheadunit.aap.protocol.proto.Control
@@ -35,6 +38,7 @@ import org.mockito.kotlin.whenever
 import org.robolectric.Robolectric
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
+import org.robolectric.Shadows.shadowOf
 import org.robolectric.android.controller.ActivityController
 import org.robolectric.annotation.Config
 
@@ -286,7 +290,10 @@ class SystemUIInsetsTest {
             else checkNotNull(lastTransport) { "No prior transport for a repeated response" }
         lastTransport = responseTransport
         val settings = App.provide(projectionContext).settings
-        val message = ServiceDiscoveryResponse(projectionContext, AudioSessionConfig.from(settings), responseTransport)
+        val message = ServiceDiscoveryResponse(
+            projectionContext, AudioSessionConfig.from(settings), responseTransport,
+            galTestContract(GalProfile.COMPATIBILITY),
+        )
         return message.parse(Control.ServiceDiscoveryResponse.newBuilder()).build()
     }
 
@@ -387,6 +394,27 @@ class SystemUIInsetsTest {
 
         dispatch(insets(navigation = Insets.of(0, 0, 42, 0), cutout = Insets.NONE))
         assertProjection(0, 24, 42, 0)
+    }
+
+    // A head unit that reconnects behind the keyguard lays this window out for a moment in the
+    // keyguard's portrait. That frame is not the projection and must not become its canvas.
+    @Test
+    fun `a window laid out behind the keyguard is not the projection canvas`() {
+        prepareProjection()
+        applyProjection(Settings.FullscreenMode.NONE)
+        val keyguard = shadowOf(root.context.getSystemService(Context.KEYGUARD_SERVICE) as KeyguardManager)
+        keyguard.setKeyguardLocked(true)
+        try {
+            dispatch(insets(cutout = Insets.NONE))
+            completeFrame()
+            assertEquals(1000, HeadUnitScreenConfig.getUsableWidth())
+            assertEquals(600, HeadUnitScreenConfig.getUsableHeight())
+        } finally {
+            keyguard.setKeyguardLocked(false)
+        }
+        // Unlocked, the same window is the projection again and is measured as usual.
+        dispatch(insets(cutout = Insets.NONE))
+        assertProjection(0, 24, 0, 48)
     }
 
     @Test
@@ -809,6 +837,26 @@ class SystemUIInsetsTest {
         assertTrue(HeadUnitScreenConfig.adoptFallback())
         assertEquals(1280, HeadUnitScreenConfig.getNegotiatedWidth())
         assertEquals(720, HeadUnitScreenConfig.getNegotiatedHeight())
+    }
+
+    @Test
+    fun `returning to primary recomputes fit for the canvas changed during fallback`() {
+        prepareProjection(2400, 1080, Settings.Resolution._1920x1080)
+        val primary = primary(announce())
+        assertTrue(HeadUnitScreenConfig.adoptFallback())
+        completeFrame(2200, 1080)
+        val canvasWidth = HeadUnitScreenConfig.getUsableWidth()
+        val canvasHeight = HeadUnitScreenConfig.getUsableHeight()
+        val fit = ProjectionGeometryPolicy.fit(canvasWidth, canvasHeight, 1920, 1080)
+        var adjustedWidthAtRedraw = 0
+        HeadUnitScreenConfig.onFallbackAdopted = { adjustedWidthAtRedraw = HeadUnitScreenConfig.getAdjustedWidth() }
+        try {
+            assertTrue(HeadUnitScreenConfig.selectAnnouncedVideo(0, primary))
+            assertEquals(ProjectionGeometryPolicy.adjustedWidth(1920, fit.scaleFactor), adjustedWidthAtRedraw)
+            assertEquals(ProjectionGeometryPolicy.adjustedHeight(1080, fit.scaleFactor), HeadUnitScreenConfig.getAdjustedHeight())
+        } finally {
+            HeadUnitScreenConfig.onFallbackAdopted = null
+        }
     }
 
     @Test

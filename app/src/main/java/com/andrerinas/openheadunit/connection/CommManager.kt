@@ -4,12 +4,21 @@ import android.app.Application
 import android.content.Context
 import android.hardware.usb.UsbDevice
 import android.hardware.usb.UsbManager
+import com.andrerinas.openheadunit.App
 import com.andrerinas.openheadunit.aap.AapSslContext
 import com.andrerinas.openheadunit.aap.DimState
 import com.andrerinas.openheadunit.aap.AaPresentationSession
 import com.andrerinas.openheadunit.aap.AapTransport
 import com.andrerinas.openheadunit.aap.NarrowBandProfilePolicy
+import com.andrerinas.openheadunit.input.InputAction
+import com.andrerinas.openheadunit.input.InputActionCodec
+import com.andrerinas.openheadunit.input.KeyBindingPolicy
+import com.andrerinas.openheadunit.input.KeyLearnPolicy
+import com.andrerinas.openheadunit.input.LocalAction
+import com.andrerinas.openheadunit.input.LockedInputPolicy
 import com.andrerinas.openheadunit.input.MediaKeyRoutingPolicy
+import com.andrerinas.openheadunit.input.ProjectionKeyPolicy
+import com.andrerinas.openheadunit.main.AppLauncher
 import com.andrerinas.openheadunit.decoder.audio.PlaybackFocusPolicy
 import com.andrerinas.openheadunit.utils.AppLog
 import com.andrerinas.openheadunit.utils.BluetoothHelper
@@ -99,6 +108,11 @@ class CommManager(
 
     /** The dimmer outlives the projection activity and clears when a session ends. */
     val dimState = DimState()
+
+    private val _localActions = MutableSharedFlow<LocalAction>(extraBufferCapacity = 4)
+
+    /** Projection-screen actions a bound key asked for; the projection activity runs them. */
+    val localActions: SharedFlow<LocalAction> = _localActions.asSharedFlow()
 
     /**
      * Represents the lifecycle state of the Android Auto connection.
@@ -224,6 +238,9 @@ class CommManager(
 
     private val _connectionState = MutableStateFlow<ConnectionState>(ConnectionState.Disconnected())
 
+    /** Whether the keymap screen is learning a key. Null in tests that build no AppComponent. */
+    var keyLearning: (() -> Boolean)? = null
+
     /** Callback for audio focus state changes (isPlaying). Set by AapService. */
     var onAudioFocusStateChanged: ((Boolean) -> Unit)? = null
 
@@ -344,6 +361,8 @@ class CommManager(
      */
     val lastAapMessageMs: Long
         get() = _transport?.lastMessageReceivedMs ?: 0L
+
+    internal fun usbIdleProbeTimedOut(): Boolean = _transport?.usbIdleProbeTimedOut() == true
 
     /**
      * `true` while a connection exists **or** one is being set up.
@@ -716,7 +735,7 @@ class CommManager(
                     _disconnectJob?.join()
                     synchronized(transportLifecycleLock) { terminal = _connectionState.value }
                 },
-                create = { SocketProjectionConnection(socket, context) },
+                create = { SocketProjectionConnection(socket, context, inbound = restartEndpoint == null) },
                 open = { candidate ->
                     if (!candidate.connect()) throw java.io.IOException("Cannot open Nearby tunnel streams")
                 },
@@ -799,7 +818,7 @@ class CommManager(
         }
         try {
             previous?.disconnect()
-            conn = SocketProjectionConnection(socket, context)
+            conn = SocketProjectionConnection(socket, context, inbound = restartEndpoint == null)
             val candidate = conn
             val registered = synchronized(transportLifecycleLock) {
                 if (connectionAttempt !== attempt || disconnectRequested) false
@@ -1061,7 +1080,7 @@ class CommManager(
                 }
                 val usb = conn is AbstractUsbProjectionConnection
                 // Held locally: startHandshake can retire itself and clear the published owner.
-                val shook = transport.startHandshake(conn)
+                val shook = transport.startHandshake(conn, usbIdentity)
                 if (_connection !== conn || (shook && _transport !== transport)) return@withContext
                 if (shook) {
                     val live = withLiveTransport(transport, ConnectionState.StartingTransport) {
@@ -1333,19 +1352,60 @@ class CommManager(
             return
         }
 
-        // 1. Remapping (Physical -> Logical)
-        // Check if the physical keyCode is mapped to a logical action in settings.
-        // If not mapped, we use the original keyCode as the logical code.
-        var logicalCode = settings.keyCodes.entries.find { it.value == keyCode }?.key ?: keyCode
-
-        // 2. Proprietary Key Filtering
-        // If the key is proprietary (internal ID > 1000) and NOT mapped, we drop it.
-        // These keys are intended to be learned/mapped in the Keymap settings.
-        // Sending them directly to AA would result in KEYCODE_UNKNOWN.
-        if (keyCode >= 1000 && logicalCode == keyCode) {
-            AppLog.v("CommManager: Ignoring unmapped proprietary key $keyCode")
+        if (KeyLearnPolicy.holdsFromWire(keyLearning?.invoke() == true, source)) {
+            AppLog.d("CommManager: Holding key $keyCode for the keymap screen (src=$source)")
             return
         }
+
+        val stored = settings.keyBindings
+        if (ProjectionKeyPolicy.isIgnored(stored, keyCode, source)) {
+            AppLog.d("CommManager: Dropping ignored key $keyCode (src=$source)")
+            return
+        }
+        // An ignored key from a command or a notification goes on as if it had no binding.
+        val bindings = if (stored[keyCode] == InputAction.Ignore) stored - keyCode else stored
+
+        // A volume key nobody bound stays on the head unit; sending it moves Android Auto's focus.
+        if (ProjectionKeyPolicy.isLocalKey(keyCode, bindings, settings.volumeKeysToPhone, source)) {
+            AppLog.d("CommManager: Keeping key $keyCode local (src=$source)")
+            return
+        }
+        if (ProjectionKeyPolicy.lockKeepsKey(keyCode, LockedInputPolicy.engaged)) {
+            AppLog.d("CommManager: Keeping key $keyCode local, the unit is locked (src=$source)")
+            return
+        }
+
+        // 1. Bindings (physical key -> action). An unbound key goes on as itself.
+        val logicalCode = when (val resolution = KeyBindingPolicy.resolve(bindings, keyCode, isPress)) {
+            is KeyBindingPolicy.Resolution.SendToAa -> resolution.logicalCode
+            is KeyBindingPolicy.Resolution.Swallow -> return
+            is KeyBindingPolicy.Resolution.Run -> {
+                runBoundAction(resolution.action, keyCode)
+                return
+            }
+            KeyBindingPolicy.Resolution.Unbound -> {
+                // 2. Proprietary Key Filtering
+                // An unbound proprietary key (internal ID > 1000) is dropped: these are meant to be
+                // bound in the Keymap settings, and Android Auto would read them as KEYCODE_UNKNOWN.
+                if (keyCode >= 1000) {
+                    AppLog.v("CommManager: Ignoring unmapped proprietary key $keyCode")
+                    return
+                }
+                keyCode
+            }
+        }
+        sendLogicalKey(logicalCode, isPress, downTime, source)
+    }
+
+    /**
+     * Sends an Android Auto key as is, without looking at key bindings. For gestures bound to an
+     * Android Auto key, and for [sendKey] once a binding was resolved.
+     */
+    fun sendLogicalKey(code: Int, isPress: Boolean, downTime: Long? = null, source: String = "unknown") {
+        if (_connectionState.value !is ConnectionState.TransportStarted) {
+            return
+        }
+        var logicalCode = code
 
         // [FIX] BMW/Rotary Enter remapping: Most AA apps expect DPAD_CENTER (23) for selection,
         // but physical rotary knobs often send ENTER (66). Remap 66 -> 23 to ensure selection works.
@@ -1390,6 +1450,19 @@ class CommManager(
 
         AppLog.i("CommManager: TX Key -> AA=$logicalCode (isPress=$isPress) src=$source")
         _transport?.send(logicalCode, isPress)
+    }
+
+    private fun runBoundAction(action: InputAction, keyCode: Int) {
+        if (!LockedInputPolicy.allowsBoundAction(LockedInputPolicy.engaged, action)) {
+            AppLog.i("CommManager: Key $keyCode bound action ${InputActionCodec.encode(action)} held: unit is locked")
+            return
+        }
+        AppLog.i("CommManager: Key $keyCode runs bound action ${InputActionCodec.encode(action)}")
+        when (action) {
+            is InputAction.Local -> _localActions.tryEmit(action.kind)
+            is InputAction.LaunchApp -> AppLauncher.launch(context, action.target)
+            is InputAction.AaKey, InputAction.None, InputAction.Ignore -> Unit
+        }
     }
 
     /**
@@ -1481,16 +1554,20 @@ class CommManager(
     }
 
     fun sendUpdateUiConfigRequest(left: Int, top: Int, right: Int, bottom: Int) {
-        val request = com.andrerinas.openheadunit.aap.protocol.messages.UpdateUiConfigRequest(left, top, right, bottom)
+        val owner = _transport ?: return
+        if (_connectionState.value != ConnectionState.TransportStarted) return
+        val display = owner.galContract?.display ?: return
+        val request = com.andrerinas.openheadunit.aap.protocol.messages.UpdateUiConfigRequest(
+            display.margins(left, top, right, bottom))
         AppLog.i("[UI_DEBUG_FIX] TX UpdateUiConfigRequest: L=$left T=$top R=$right B=$bottom")
-        send(request)
+        owner.send(request)
         // The trailing gain-only notification does *not* bring a keyframe forward, whatever this
         // comment used to claim. Dropped-frame-keyframe round 4 fired sixteen of these config
         // requests on a live stream: the phone acknowledged every one and its keyframe cadence never
         // moved off its fixed ~69s period. Kept because it costs one message and nothing has measured
         // the surface-mismatch path this serves without it.
         if (!projectionVideoFocusSuppressed) {
-            send(com.andrerinas.openheadunit.aap.protocol.messages.VideoFocusEvent(gain = true, unsolicited = true))
+            owner.send(com.andrerinas.openheadunit.aap.protocol.messages.VideoFocusEvent(gain = true, unsolicited = true))
         }
     }
 
@@ -1565,6 +1642,12 @@ class CommManager(
 
     fun pauseForSleep() {
         _transport?.pauseForSleep()
+    }
+
+    /** A keyframe for the second display only; a no-op before its stream exists. */
+    fun requestAuxKeyframe(reason: String) {
+        if (_connectionState.value !is ConnectionState.TransportStarted) return
+        _transport?.requestAuxKeyframe(reason)
     }
 
     fun updateAudioGains() {
@@ -1747,8 +1830,13 @@ class CommManager(
                         transport?.awaitTermination()
                     }
 
-                    // Explicitly stop and release decoders to prevent MediaCodec finalize() timeouts
-                    videoDecoder.stop("CommManager: doDisconnect")
+                    try {
+                        // Explicitly stop and release decoders to prevent MediaCodec finalize() timeouts
+                        videoDecoder.stop("CommManager: doDisconnect")
+                    } finally {
+                        // The second screen's decoder is a process singleton too; its failure state must not reach the next session.
+                        App.provide(context).auxVideoDecoder?.stop("CommManager: doDisconnect (second screen)")
+                    }
                 } finally {
                     closeAudio()
                 }

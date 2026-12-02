@@ -70,6 +70,12 @@ object SettingsBackupManager {
         "left-tap-two-finger-gesture" to ValueType.INT,
         "right-tap-two-finger-gesture" to ValueType.INT,
         "down-two-finger-gesture" to ValueType.INT,
+        "gesture-action-left" to ValueType.STRING,
+        "gesture-action-right" to ValueType.STRING,
+        "gesture-action-down" to ValueType.STRING,
+        "gesture-action-left-tap" to ValueType.STRING,
+        "gesture-action-right-tap" to ValueType.STRING,
+        "gesture-action-long-press" to ValueType.STRING,
         "gesture-edge-zone" to ValueType.INT,
         "dim-opacity-percent" to ValueType.INT,
         "night-overlay-text-size" to ValueType.INT,
@@ -83,6 +89,7 @@ object SettingsBackupManager {
         "hide-battery-level" to ValueType.BOOLEAN,
         "hide-phone-signal" to ValueType.BOOLEAN,
         "hide-clock" to ValueType.BOOLEAN,
+        "hide-exit-button" to ValueType.BOOLEAN,
         "narrow-band-profile-cap" to ValueType.BOOLEAN,
         "use-aaudio-output" to ValueType.BOOLEAN,
         "custom-self-mode-button-color" to ValueType.INT,
@@ -104,7 +111,6 @@ object SettingsBackupManager {
         "location-outside-night" to ValueType.BOOLEAN,
         "native-driver-selection-mode" to ValueType.INT,
         "native-driver-selection-timeout" to ValueType.INT,
-        "native-preferred-device-mac" to ValueType.STRING,
         "insecure-aa-rfcomm-listener" to ValueType.BOOLEAN,
         "auto-kill-oem-apps" to ValueType.BOOLEAN,
         "external-bt-zbt-transport" to ValueType.BOOLEAN,
@@ -112,6 +118,7 @@ object SettingsBackupManager {
         "external-bt-zj-socket-transport" to ValueType.BOOLEAN,
         "device-specific-head-unit-model" to ValueType.STRING,
         "device-specific-pause-projection-on-reverse" to ValueType.BOOLEAN,
+        "device-specific-lynk-co-wifi-ipcp" to ValueType.BOOLEAN,
         "wifi-scan-enabled" to ValueType.BOOLEAN,
         "wifi-scan-fyt-auto-start" to ValueType.BOOLEAN,
         "allow-devices" to ValueType.STRING_SET,
@@ -145,6 +152,7 @@ object SettingsBackupManager {
         "night-mode-threshold-lux" to ValueType.INT,
         "night-mode-threshold-brightness" to ValueType.INT,
         "key-codes" to ValueType.STRING_SET,
+        Settings.KEY_BINDINGS to ValueType.STRING_SET,
         Settings.KEY_LOG_LEVEL to ValueType.INT,
         // Where the log comes from and where it lands. A round that asks for a particular capture
         // has to be able to seed these the same way it seeds the level.
@@ -165,6 +173,7 @@ object SettingsBackupManager {
         "view-mode" to ValueType.INT,
         Settings.KEY_SCREEN_ORIENTATION to ValueType.INT,
         "dpi-pixel-density" to ValueType.INT,
+        "dpi-auto-layout" to ValueType.STRING,
         "display-size-preset" to ValueType.STRING,
         "pixel-aspect-ratio-e4" to ValueType.INT,
         "inset-left" to ValueType.INT,
@@ -189,6 +198,7 @@ object SettingsBackupManager {
         "head-unit-model" to ValueType.STRING,
         "wifi-connection-mode" to ValueType.INT,
         "video-codec" to ValueType.STRING,
+        "gal-compatibility-mode" to ValueType.BOOLEAN,
         "fps-limit" to ValueType.INT,
         "auto-connect-last-session" to ValueType.BOOLEAN,
         "auto-connect-single-usb" to ValueType.BOOLEAN,
@@ -200,6 +210,10 @@ object SettingsBackupManager {
         // Same reasoning: read through MediaKeyRoutingPolicy.Mode.fromInt, which falls back to
         // ALWAYS for anything out of range.
         "media-key-routing" to ValueType.INT,
+        "volume-keys-to-phone" to ValueType.BOOLEAN,
+        // Enum-backed like playback-focus-mode: read through SpeedVolumePolicy.Mode.fromInt, which
+        // falls back to OFF for anything out of range.
+        "speed-volume-mode" to ValueType.INT,
         "separate-audio-streams" to ValueType.BOOLEAN,
         // AudioManager.STREAM_* constants; AudioStreamTester falls back to the media stream
         // for anything it does not recognise, so an out-of-range value cannot break playback.
@@ -227,13 +241,14 @@ object SettingsBackupManager {
         "auto-start-on-wifi" to ValueType.BOOLEAN,
         "auto-start-wifi-ssid" to ValueType.STRING,
         "listen-for-usb-devices" to ValueType.BOOLEAN,
+        "usb-wireless-dongle" to ValueType.BOOLEAN,
         "reopen-on-reconnection" to ValueType.BOOLEAN,
         "auto-connect-priority-order" to ValueType.STRING,
         "auto-start-bt-macs" to ValueType.STRING_SET,
         "auto-start-bt-name" to ValueType.STRING,
         "auto-disconnect-bt-macs" to ValueType.STRING_SET,
-        "native-poke-bt-macs" to ValueType.STRING_SET,
-        "native-poke-all-paired" to ValueType.BOOLEAN,
+        "native-phones" to ValueType.STRING,
+        "native-phones-only" to ValueType.BOOLEAN,
         "auto-disconnect-bt-delay-seconds" to ValueType.INT,
         "external-power-disconnect" to ValueType.BOOLEAN,
         "external-power-disconnect-delay-seconds" to ValueType.INT,
@@ -261,7 +276,13 @@ object SettingsBackupManager {
         "app-theme" to ValueType.INT,
         "enable-rotary" to ValueType.BOOLEAN,
         "kill-on-disconnect" to ValueType.BOOLEAN,
+        "show-over-lock-screen" to ValueType.BOOLEAN,
+        "night-overlay-while-locked" to ValueType.BOOLEAN,
+        "locked-gestures" to ValueType.BOOLEAN,
         "auto-enable-hotspot" to ValueType.BOOLEAN,
+        "use-system-hotspot" to ValueType.BOOLEAN,
+        "headunit-server-network" to ValueType.INT,
+        "headunit-server-auto-wifi-scan" to ValueType.BOOLEAN,
         "wait-for-wifi-before-wifi-direct" to ValueType.BOOLEAN,
         "wait-for-wifi-timeout" to ValueType.INT,
         "helper-connection-strategy" to ValueType.INT,
@@ -272,6 +293,7 @@ object SettingsBackupManager {
         // flagged unit in the one state where it refuses to start, and the row that turns it back
         // on renders only on flagged units.
         "native-aa-ignore-external-bt" to ValueType.BOOLEAN,
+        "native-aa-enable-bluetooth" to ValueType.BOOLEAN,
         // Selectable from the Android Auto mode block now that the route is wired.
         "native-ap-transport" to ValueType.INT,
         "hotspot-interface" to ValueType.STRING,
@@ -307,6 +329,16 @@ object SettingsBackupManager {
         "usb-blacklist" to ValueType.STRING_SET
     )
 
+    /**
+     * Keys a reset clears but no backup carries and no import writes. Naming an app that gets the
+     * navigation updates is a data-sharing grant, so only the user makes it, on this unit: neither
+     * a backup file from elsewhere nor another app sending ACTION_SET_SETTINGS while external
+     * configuration is on may name an app, least of all itself.
+     */
+    internal val resetOnlyKeys = setOf(
+        Settings.KEY_NAVIGATION_UPDATE_SHARE_PACKAGES
+    )
+
     private val wifiScanBackupKeys = mapOf(
         "wifi-scan-enabled" to "enabled",
         "wifi-scan-fyt-auto-start" to "fyt-auto-start"
@@ -316,8 +348,10 @@ object SettingsBackupManager {
         "resolutionId",
         "video-fit-mode",
         "video-codec",
+        "gal-compatibility-mode",
         "fps-limit",
         "dpi-pixel-density",
+        "dpi-auto-layout",
         "pixel-aspect-ratio-e4",
         "force-software-decoding",
         "software-video-decoder",
@@ -345,10 +379,12 @@ object SettingsBackupManager {
         "hide-battery-level",
         "hide-phone-signal",
         "hide-clock",
+        "hide-exit-button",
         "narrow-band-profile-cap",
         "use-aaudio-output",
         "device-specific-head-unit-model",
         "device-specific-pause-projection-on-reverse",
+        "device-specific-lynk-co-wifi-ipcp",
         "wifi-scan-enabled",
         "wifi-scan-fyt-auto-start"
     )
@@ -445,10 +481,12 @@ object SettingsBackupManager {
         val prefs = context.getSharedPreferences(Settings.PREFS_NAME, Context.MODE_PRIVATE)
         val importData = parseImportJson(json)
         val existing = backupPreferences(context)
-        val changedKeys = importData.values.filter { (key, value) -> existing[key] != value }.keys
+        val values = withLayoutCleared(importData.values, existing)
+        val changedKeys = values.filter { (key, value) -> existing[key] != value }.keys
 
-        applyValues(prefs, importData.values.filterKeys { it !in wifiScanBackupKeys })
-        val scanValues = importData.values.filterKeys { it in wifiScanBackupKeys }
+        removeSupersededKeys(prefs, values.keys)
+        applyValues(prefs, values.filterKeys { it !in wifiScanBackupKeys })
+        val scanValues = values.filterKeys { it in wifiScanBackupKeys }
             .mapKeys { (key, _) -> wifiScanBackupKeys.getValue(key) }
         if (scanValues.isNotEmpty()) {
             applyValues(context.getSharedPreferences("wifi-scan-option", Context.MODE_PRIVATE), scanValues)
@@ -460,6 +498,13 @@ object SettingsBackupManager {
             skippedKeys = importData.skippedKeys,
             changedKeys = changedKeys
         )
+    }
+
+    /** A backup from before the layout key sends Automatic, so a stored layout must not outlive its density. */
+    private fun withLayoutCleared(values: Map<String, Any>, existing: Map<String, *>): Map<String, Any> {
+        val stale = "dpi-pixel-density" in values && "dpi-auto-layout" !in values &&
+            !(existing["dpi-auto-layout"] as? String).isNullOrEmpty()
+        return if (stale) values + ("dpi-auto-layout" to "") else values
     }
 
     fun resetFromContext(context: Context, applyTheme: Boolean = true): ResetResult {
@@ -478,7 +523,7 @@ object SettingsBackupManager {
 
     fun resetPreferencesToDefaults(prefs: SharedPreferences): ResetResult {
         val existingPreferences = prefs.all
-        val changedKeys = backupKeys.keys
+        val changedKeys = (backupKeys.keys + resetOnlyKeys)
             .filter { key -> existingPreferences.containsKey(key) }
             .toCollection(linkedSetOf())
 
@@ -618,6 +663,28 @@ object SettingsBackupManager {
             result.add(item)
         }
         return result
+    }
+
+    /**
+     * A backup made before key bindings and gesture actions were strings only holds the older
+     * values. The newer keys win when both exist, so this device's current ones are dropped and the
+     * imported older values are read (and migrated) in their place.
+     */
+    internal fun supersededKeys(importedKeys: Set<String>): Set<String> {
+        val stale = mutableSetOf<String>()
+        if ("key-codes" in importedKeys && Settings.KEY_BINDINGS !in importedKeys) stale += Settings.KEY_BINDINGS
+        for (slot in Settings.GestureSlot.values()) {
+            if (slot.legacyKey in importedKeys && slot.key !in importedKeys) stale += slot.key
+        }
+        return stale
+    }
+
+    private fun removeSupersededKeys(prefs: SharedPreferences, importedKeys: Set<String>) {
+        val stale = supersededKeys(importedKeys)
+        if (stale.isEmpty()) return
+        val editor = prefs.edit()
+        stale.forEach { editor.remove(it) }
+        editor.commit()
     }
 
     private fun applyValues(prefs: SharedPreferences, values: Map<String, Any>) {
