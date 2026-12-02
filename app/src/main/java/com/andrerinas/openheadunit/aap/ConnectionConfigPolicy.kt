@@ -30,13 +30,6 @@ object ConnectionConfigPolicy {
                     .setTimeoutMs(PING_TIMEOUT_MS)
                     .build()
             )
-            .setWirelessTcpConfiguration(
-                Control.WirelessTcpConfiguration.newBuilder()
-                    .setSocketReadTimeoutMs(SOCKET_READ_TIMEOUT_MS)
-                    .setSocketReceiveBufferSize(SOCKET_BUFFER_BYTES)
-                    .setSocketSendBufferSize(SOCKET_BUFFER_BYTES)
-                    .build()
-            )
             .build()
     }
 }
