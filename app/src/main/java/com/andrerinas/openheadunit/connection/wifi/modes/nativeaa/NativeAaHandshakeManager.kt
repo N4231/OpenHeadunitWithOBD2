@@ -70,6 +70,8 @@ import java.io.DataInputStream
 import java.io.OutputStream
 import java.util.*
 import java.util.concurrent.ConcurrentHashMap
+import java.util.concurrent.atomic.AtomicReference
+import java.util.concurrent.atomic.AtomicStampedReference
 
 /**
  * Manages the official Android Auto Wireless Bluetooth handshake.
@@ -246,6 +248,8 @@ class NativeAaHandshakeManager(
 
     private val settings = App.provide(context).settings
     private val commManager = App.provide(context).commManager
+    // Lit from the phone's request for credentials until its join is over. See JoinScreenWakePolicy.
+    private val joinScreenWake = JoinScreenWake(context)
     private var aaServerSocket: BluetoothServerSocket? = null
     private var hfpServerSocket: BluetoothServerSocket? = null
 
@@ -273,6 +277,8 @@ class NativeAaHandshakeManager(
 
     /** The route waits on the daemon's answer, and a wake asked for meanwhile is held for it. */
     @Volatile private var measuringDaemon = false
+    @Volatile private var enablingAndroidBluetooth = false
+    private var bluetoothStartupJob: Job? = null
     // Bumped by stop() so a measurement that outlives its arming cannot start the next one.
     @Volatile private var measureGeneration = 0
     @Volatile private var wakeAwaitingModule = false
@@ -329,11 +335,19 @@ class NativeAaHandshakeManager(
     // Until when each device is left alone after a cycle, so the ordinary loop does not poke away
     // the very link the cycle handed back 15 s later.
     private val radioCycleQuietUntil = ConcurrentHashMap<String, Long>()
+    // Failed wake passes per device, and when the first of the current streak landed. A phone whose
+    // own link is down is poked over and over with nothing to show for it, and on a stack that will
+    // not raise that link itself the loop never ends: this is the evidence that earns one radio
+    // cycle. Per arming, like every other budget here, and cleared by a poke that answers.
+    private val deadLinkFailures = ConcurrentHashMap<String, Int>()
+    private val deadLinkSince = ConcurrentHashMap<String, Long>()
+    // One line per arming explaining why a streak that earned a cycle did not get one.
+    @Volatile private var deadLinkBlockedLoggedFor: String? = null
     // Whether any poke pass this arming was stood down over a hands-free link. Only those armings
     // count towards re-measuring a DESTRUCTIVE verdict; one the phone never reached says nothing.
     @Volatile private var standDownReachedThisArming = false
-    // The chosen wake targets last reported as not phones, so the line prints on a change only.
-    @Volatile private var droppedPokeTargetsLogged: Set<String>? = null
+    // The wake plan last stated, so the INFO line prints on a change only.
+    @Volatile private var wakePlanLogged: String? = null
     // When this manager last closed a socket to each phone, so a Bluetooth loss that follows one
     // can be told apart from the phone leaving. See BtAutoDisconnectPolicy.
     private val ownSocketCloseAt = ConcurrentHashMap<String, Long>()
@@ -441,6 +455,12 @@ class NativeAaHandshakeManager(
     // When the last of those landed, so the widened gap can be waited by whichever wake round is
     // alive rather than only by the loop that earned it.
     @Volatile private var lastJoinRefusalAtMs = 0L
+    // Joins each phone reported on the hotspot transport that opened no session, by address. The first
+    // NativeHandoffPolicy.MAX_FAST_REWAKES get the short wait. Per phone, so a phone backed off after
+    // its own does not spend the next phone's. Cleared with the join refusals.
+    private val joinsWithoutSession = ConcurrentHashMap<String, Int>()
+
+    private fun joinsFor(mac: String?): Int = joinsWithoutSession[mac.orEmpty().uppercase()] ?: 0
 
     /** Whether the driver selection UI prompt is currently presented to the user. */
     @Volatile var isSelectionPromptActive: Boolean = false
@@ -456,6 +476,20 @@ class NativeAaHandshakeManager(
     @Volatile private var selectionCanceledAt = 0L
     /** Whether a poke aimed at one chosen phone owns the poke slot. */
     @Volatile private var manualPokeInFlight = false
+    /** The phone the last connected poke was refused by, or null. Read by the chosen phone's wake loop. */
+    @Volatile private var lastPokeRefusedMac: String? = null
+    /** The phone that last raised the hands-free refusal record, so another phone's link does not clear it. */
+    @Volatile private var handsFreeRefuserMac: String? = null
+    /**
+     * The chosen phone that still refuses after its ordinary rounds, so the wake plan asks it at its own slow gap.
+     * Written only by compareAndSet. A clear moves the stamp, so a round that read it before cannot write it back.
+     */
+    private val refusingPick = AtomicStampedReference<HandsFreeRefusalPolicy.RefusingPick?>(null, 0)
+    /** Whether a wake loop found the slot taken during this chosen wake, set before the pick may refuse. */
+    @Volatile private var wakeLoopWaited = false
+
+    /** The peer of the handshake in flight, learned if a wireless session forms; cleared when none can. */
+    @Volatile private var phoneAwaitingSession: String? = null
     /** When a target device is selected, only this MAC is allowed to proceed. */
     @Volatile var pendingSelectionTargetMac: String? = null
         private set
@@ -463,6 +497,8 @@ class NativeAaHandshakeManager(
     @Volatile private var selectionTargetSetAt = 0L
     /** Whether the user picked that phone, and what its wake rounds have shown since. */
     @Volatile private var chosenExplicit = false
+    /** Whether that pick came from outside the selector (the WiFi button, a task), not the driver. */
+    @Volatile private var chosenFromPlan = false
     @Volatile private var chosenWakeAnswered = false
     @Volatile private var chosenWakeUnanswered = false
     /** The phone a driver switch moved away from, refused until somebody is chosen. */
@@ -473,24 +509,68 @@ class NativeAaHandshakeManager(
     @Volatile private var gateRefusalCount = 0
     @Volatile private var lastRefusedMac: String? = null
     @Volatile private var refusalSpokenAt = 0L
+    /** Last dial of each listed phone, so a lower phone can tell a higher one is still trying. */
+    private val listDialSeenAt = ConcurrentHashMap<String, Long>()
+    /** The Phones list hold. Written only by compareAndSet, so a dial that read it before a clear cannot write it back. */
+    private val listHold = AtomicReference(NativeDriverSelectionPolicy.ListHoldState())
+    /** Phones of the plan that refused the hands-free link, so the loop asks them at the slow gap too. */
+    private val planRefusals = ConcurrentHashMap<String, HandsFreeRefusalPolicy.RefusingPick>()
 
     /** Forgets the chosen driver and everything its wake learned. */
     private fun clearChosenDriver() {
         pendingSelectionTargetMac = null
         selectionTargetSetAt = 0L
         chosenExplicit = false
+        chosenFromPlan = false
         chosenWakeAnswered = false
         chosenWakeUnanswered = false
+        clearRefusingPick()
+    }
+
+    /**
+     * Drops the refusing pick and moves the stamp. With [onlyMac] it drops only that phone's, and
+     * moves the stamp when none stands, so a round that read the empty field cannot write it back.
+     */
+    private fun clearRefusingPick(onlyMac: String? = null) {
+        val stamp = IntArray(1)
+        while (true) {
+            val pick = refusingPick.get(stamp)
+            if (onlyMac != null && pick != null && !pick.mac.equals(onlyMac, ignoreCase = true)) return
+            if (refusingPick.compareAndSet(pick, null, stamp[0], stamp[0] + 1)) return
+        }
+    }
+
+    /** Past its hour a refusing pick is an ordinary phone again. */
+    private fun dropExpiredRefusingPick() {
+        val stamp = IntArray(1)
+        val pick = refusingPick.get(stamp) ?: return
+        if (HandsFreeRefusalPolicy.keepsAsking(pick.firstRefusalAtMs, SystemClock.elapsedRealtime())) return
+        if (refusingPick.compareAndSet(pick, null, stamp[0], stamp[0] + 1)) {
+            AppLog.i("NativeAA: ${deviceLabel(pick.mac)} refused the hands-free link for an hour, so the wake plan asks it like any phone again.")
+        }
+    }
+
+    /** Writes [change] of the refusing pick unless it was cleared since [stamp] was read. Returns false when it was. */
+    private inline fun changeRefusingPick(
+        stamp: Int,
+        change: (HandsFreeRefusalPolicy.RefusingPick?) -> HandsFreeRefusalPolicy.RefusingPick?
+    ): Boolean {
+        val now = IntArray(1)
+        while (true) {
+            val pick = refusingPick.get(now)
+            if (now[0] != stamp) return false
+            if (refusingPick.compareAndSet(pick, change(pick), stamp, stamp)) return true
+        }
     }
 
     /**
      * Targets a specific driver device, ending the prompt window and waking only that device.
      */
-    fun selectDriver(mac: String, explicit: Boolean) {
+    fun selectDriver(mac: String, explicit: Boolean, fromPlan: Boolean = false) {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
             (moduleCarrier as? HctWppOwner.Client)?.let { carrier ->
                 val accepted = carrier.requestWakeFor(mac, allowReplacePending = explicit) {
-                    commitDriverSelection(mac, explicit)
+                    commitDriverSelection(mac, explicit, fromPlan)
                     wakeStoodDown = false
                     sessionEndedAt = 0L
                     resetHandshakeBackoff()
@@ -507,11 +587,11 @@ class NativeAaHandshakeManager(
                 return
             }
         }
-        commitDriverSelection(mac, explicit)
+        commitDriverSelection(mac, explicit, fromPlan)
         manualPoke(mac)
     }
 
-    private fun commitDriverSelection(mac: String, explicit: Boolean) {
+    private fun commitDriverSelection(mac: String, explicit: Boolean, fromPlan: Boolean) {
         AppLog.i("NativeAA: Driver selected: $mac (${if (explicit) "explicit" else "automatic"} pick)")
         clearSelectionPrompt()
         isSelectionCanceled = false
@@ -519,8 +599,20 @@ class NativeAaHandshakeManager(
         pendingSelectionTargetMac = mac
         selectionTargetSetAt = SystemClock.elapsedRealtime()
         chosenExplicit = explicit
+        chosenFromPlan = fromPlan
         chosenWakeAnswered = false
         chosenWakeUnanswered = false
+        clearRefusingPick()
+        // Heads the learned phones on this unit's own radio, so the next loop pass starts with it.
+        if (explicit && moduleCarrier == null) {
+            if (WakePlanPolicy.learnsExplicitPick(unpinnedVerdict(mac), fromPlan)) {
+                settings.nativeLearnedPhones = WakePlanPolicy.movedToFront(settings.nativeLearnedPhones, mac)
+            } else if (fromPlan) {
+                AppLog.i("NativeAA: ${deviceLabel(mac)} is not learned before a session: the driver did not pick it in the selector.")
+            } else {
+                AppLog.i("NativeAA: ${deviceLabel(mac)} is not learned: its records do not say phone.")
+            }
+        }
         // The switch-away stamps survive the pick: choosing a driver does not authorize
         // the phone just left to reconnect immediately.
         clearGateRefusals()
@@ -539,6 +631,7 @@ class NativeAaHandshakeManager(
         driverSwitchStartedAt = SystemClock.elapsedRealtime()
         clearChosenDriver()
         clearGateRefusals()
+        clearListHold()
     }
 
     /**
@@ -587,6 +680,14 @@ class NativeAaHandshakeManager(
         clearChosenDriver()
         clearDriverSwitch()
         clearGateRefusals()
+        clearListHold()
+        planRefusals.clear()
+    }
+
+    /** Forgets the dials and the hold of the Phones list, so the next arming starts clean. */
+    private fun clearListHold() {
+        listDialSeenAt.clear()
+        listHold.set(NativeDriverSelectionPolicy.ListHoldState())
     }
 
     /** The switch is over, however it ended. */
@@ -656,6 +757,10 @@ class NativeAaHandshakeManager(
      */
     fun shouldAcceptHandshake(remoteAddress: String): Boolean {
         val now = SystemClock.elapsedRealtime()
+        // Recorded before any refusal, so a higher phone the prompt turns away still counts as here.
+        if (remoteAddress.isNotEmpty() && settings.nativePhonesList.any { it.equals(remoteAddress, ignoreCase = true) }) {
+            listDialSeenAt[remoteAddress.uppercase()] = now
+        }
         if (isSelectionCanceled) {
             if (now - selectionCanceledAt < NativeDriverSelectionPolicy.CANCEL_REFUSAL_MS) {
                 return refuseAtGate(
@@ -708,9 +813,115 @@ class NativeAaHandshakeManager(
                 remoteAddress,
                 "NativeAA: $remoteAddress is the phone this switch moved away from, so it is not let back in yet."
             )
-            NativeDriverSelectionPolicy.SwitchGate.ACCEPT -> clearGateRefusals(logSummary = true)
+            NativeDriverSelectionPolicy.SwitchGate.ACCEPT -> {
+                if (holdForHigherPhone(remoteAddress, now)) return false
+                clearGateRefusals(logSummary = true)
+            }
         }
         return true
+    }
+
+    /**
+     * A lower or unlisted phone waits while a higher phone of the Phones list is linked, dialling
+     * or connecting. Refused here, not held on a socket; the phone redials and gets in after the
+     * ceiling. Returns true when it refuses, and says so once at the start and once at the end.
+     */
+    private fun holdForHigherPhone(remoteAddress: String, now: Long): Boolean {
+        val list = settings.nativePhonesList
+        // An external module's phones are bonded to the module, so their links are unreadable here.
+        if (moduleCarrier != null || list.isEmpty() || remoteAddress.isEmpty()) return false
+        val adapter = BluetoothHelper.getBluetoothAdapter(context)
+        val linked = HashSet<String>()
+        // An unpaired phone can neither dial nor be woken, so nobody waits for it; an unreadable bond rules nothing out.
+        val unpaired = HashSet<String>()
+        for (mac in NativeDriverSelectionPolicy.phonesAbove(remoteAddress, list)) {
+            val bond = adapter?.let { bondReadingFor(it, mac) }
+            if (bond == BluetoothWakePolicy.BondReading.NOT_BONDED || bond == BluetoothWakePolicy.BondReading.MALFORMED) unpaired.add(mac)
+            val device = try { adapter?.getRemoteDevice(mac) } catch (_: Exception) { null } ?: continue
+            if (BluetoothHelper.deviceConnectionState(device) == true) linked.add(mac)
+        }
+        val dialAge = HashMap<String, Long>()
+        for ((mac, at) in listDialSeenAt) dialAge[mac] = now - at
+        val switchedAway = switchedAwayFromMac?.takeIf {
+            now - driverSwitchStartedAt < NativeDriverSelectionPolicy.SWITCH_AWAY_REFUSAL_MS
+        }
+        val prior = listHold.get()
+        val pick = if (chosenExplicit) pendingSelectionTargetMac else null
+        val hold = NativeDriverSelectionPolicy.listHoldFor(
+            remoteMac = remoteAddress,
+            phonesList = list,
+            explicitPickMac = pick,
+            switchedAwayFrom = switchedAway,
+            linked = linked,
+            dialAgeMs = dialAge,
+            handshakePeerMac = handoffPeerAddress(),
+            holdAgeMs = prior.holdAgeMs(remoteAddress, now),
+            ruledOut = unpaired
+        )
+        // A phone the wake plan poked and that stayed silent is ruled out: nobody waits for it.
+        val backedOff = WakeBackoffs.snapshot()
+        val graceAbove = NativeDriverSelectionPolicy.graceFor(
+            remoteMac = remoteAddress,
+            phonesList = list,
+            explicitPickMac = pick,
+            switchedAwayFrom = switchedAway,
+            ruledOut = list.filterTo(HashSet(unpaired)) { WakePlanPolicy.isBackedOff(it, backedOff, now) }
+        )
+        val turn = NativeDriverSelectionPolicy.listHoldStep(
+            prior, remoteAddress, hold, now, graceAbove, picked = pick.equals(remoteAddress, ignoreCase = true)
+        )
+        // An unchanged step returns prior itself. A lost race says nothing: the phone redials and reads the fresh state.
+        if (turn.state !== prior && !listHold.compareAndSet(prior, turn.state)) {
+            gateRefusalCount++
+            return true
+        }
+        val ceilingMs = NativeDriverSelectionPolicy.LIST_HOLD_MS
+        val graceMs = NativeDriverSelectionPolicy.LIST_GRACE_MS
+        val higher = turn.above.orEmpty()
+        when (turn.step) {
+            NativeDriverSelectionPolicy.HoldStep.NONE -> return false
+            NativeDriverSelectionPolicy.HoldStep.END_CEILING -> {
+                AppLog.i("NativeAA: ${deviceLabel(higher)} did not connect within ${ceilingMs / 1000}s, so ${deviceLabel(remoteAddress)} is let in.")
+                return false
+            }
+            // The driver picked this phone: no "no longer here" line, the higher phone may still be linked.
+            NativeDriverSelectionPolicy.HoldStep.END_PICKED -> return false
+            NativeDriverSelectionPolicy.HoldStep.END_EARLY -> {
+                AppLog.i("NativeAA: ${deviceLabel(higher)} is no longer here, so ${deviceLabel(remoteAddress)} is let in.")
+                return false
+            }
+            NativeDriverSelectionPolicy.HoldStep.GRACE_START -> {
+                AppLog.i("NativeAA: ${deviceLabel(remoteAddress)} waits up to ${graceMs / 1000}s, in case ${deviceLabel(higher)} is here: it is higher in the Phones list.")
+                gateRefusalCount++
+                return true
+            }
+            NativeDriverSelectionPolicy.HoldStep.GRACE_KEEP -> {
+                gateRefusalCount++
+                return true
+            }
+            NativeDriverSelectionPolicy.HoldStep.GRACE_END -> {
+                AppLog.i("NativeAA: no higher phone dialled within ${graceMs / 1000}s, so ${deviceLabel(remoteAddress)} is let in.")
+                return false
+            }
+            NativeDriverSelectionPolicy.HoldStep.START, NativeDriverSelectionPolicy.HoldStep.KEEP -> Unit
+        }
+        if (hold == null) return false
+        // A held or told phone's line comes once per phone and leaves lastRefusedMac alone, so two phones do not flood.
+        gateRefusalCount++
+        val told = turn.state.told.size > prior.told.size
+        if (turn.step == NativeDriverSelectionPolicy.HoldStep.START || told) AppLog.i(holdLine(remoteAddress, hold))
+        return true
+    }
+
+    private fun holdLine(remoteAddress: String, hold: NativeDriverSelectionPolicy.ListHold): String {
+        val reason = when (hold.by) {
+            NativeDriverSelectionPolicy.HereBy.LINKED -> "is connected over Bluetooth"
+            NativeDriverSelectionPolicy.HereBy.DIALLED ->
+                "dialled in the last ${NativeDriverSelectionPolicy.LIST_DIAL_PRESENT_MS / 1000}s"
+            NativeDriverSelectionPolicy.HereBy.CONNECTING -> "is connecting"
+        }
+        return "NativeAA: ${deviceLabel(remoteAddress)} waits up to ${NativeDriverSelectionPolicy.LIST_HOLD_MS / 1000}s, because " +
+            "${deviceLabel(hold.above)} is higher in the Phones list and $reason."
     }
 
     /** Polls until the AAP TCP port is bound, or [timeoutMs] passes. */
@@ -843,7 +1054,7 @@ class NativeAaHandshakeManager(
     // a delivered handoff is still settling. AutoStartReceiver's own poke can generate the
     // ACL_CONNECTED broadcast that re-triggers AapService's BT auto-start re-arm; callers
     // deciding whether it's safe to force-reinit should check this instead of isActive() alone.
-    fun isAttemptInFlight(): Boolean = isHandshakeInFlight() || pokeAttemptInFlight || isHandoffSettling()
+    fun isAttemptInFlight(): Boolean = enablingAndroidBluetooth || isHandshakeInFlight() || pokeAttemptInFlight || isHandoffSettling()
 
     fun isMeasuringDaemon(): Boolean = measuringDaemon
 
@@ -917,7 +1128,7 @@ class NativeAaHandshakeManager(
     @SuppressLint("MissingPermission")
     private fun start(resumingMeasurement: Boolean) {
         // A measurement in flight calls start() itself when it ends; a second one would ask twice.
-        if (isRunning || measuringDaemon) return
+        if (isRunning || measuringDaemon || enablingAndroidBluetooth) return
         if (!resumingMeasurement) {
             ZbtDiscovery.beginArming()
             ZjSocketProbe.beginArming()
@@ -1039,6 +1250,11 @@ class NativeAaHandshakeManager(
 
         val adapter = BluetoothHelper.getBluetoothAdapter(context)
         if (adapter == null || !adapter.isEnabled) {
+            if (adapter != null && settings.nativeAaEnableBluetooth &&
+                BluetoothAdapterStartup.supported(Build.VERSION.SDK_INT)) {
+                startSelectedAndroidBluetooth(adapter)
+                return
+            }
             // Leave isRunning false — isActive() callers (e.g. AapService's BT auto-start
             // re-arm check) need to see this as genuinely stopped so they retry later,
             // instead of believing the listener sockets are up when nothing was ever opened.
@@ -1164,7 +1380,7 @@ class NativeAaHandshakeManager(
                         val remoteAddress = try { socket.remoteDevice.address } catch (_: Exception) { "" }
                         // A phone the gate is already turning away retries every 150 ms or so. Its
                         // first attempt is announced; refuseAtGate counts and restates the repeats.
-                        if (!remoteAddress.equals(lastRefusedMac, ignoreCase = true)) {
+                        if (!remoteAddress.equals(lastRefusedMac, ignoreCase = true) && !listHold.get().waits(remoteAddress)) {
                             if (serviceName == null) {
                                 AppLog.i("NativeAA: Connection accepted from ${socket.remoteDevice.name} ($remoteAddress) on local radio [$radioName]")
                             } else {
@@ -1214,6 +1430,59 @@ class NativeAaHandshakeManager(
             btStateReceiverRegistered = true
         } catch (e: Exception) {
             AppLog.w("NativeAA: could not watch this unit's Bluetooth state: ${e.message}")
+        }
+    }
+
+    /** Only reached on the Android route, after external-module selection and permissions. */
+    @SuppressLint("MissingPermission")
+    @Suppress("DEPRECATION")
+    private fun startSelectedAndroidBluetooth(adapter: BluetoothAdapter) {
+        val generation = measureGeneration
+        enablingAndroidBluetooth = true
+        notStartedReason = "waiting for the selected Android Bluetooth adapter to turn on"
+        AppLog.i("NativeAA: enabling the selected Android Bluetooth adapter before the handshake.")
+        bluetoothStartupJob = scope.launch {
+            try {
+                val result = withContext(Dispatchers.IO) {
+                    BluetoothAdapterStartup.awaitOn(
+                        Build.VERSION.SDK_INT,
+                        readState = {
+                            when (adapter.state) {
+                                BluetoothAdapter.STATE_OFF -> BluetoothAdapterStartup.State.OFF
+                                BluetoothAdapter.STATE_TURNING_ON -> BluetoothAdapterStartup.State.TURNING_ON
+                                BluetoothAdapter.STATE_ON -> BluetoothAdapterStartup.State.ON
+                                BluetoothAdapter.STATE_TURNING_OFF -> BluetoothAdapterStartup.State.TURNING_OFF
+                                else -> BluetoothAdapterStartup.State.UNAVAILABLE
+                            }
+                        },
+                        requestEnable = { adapter.enable() },
+                    )
+                }
+                if (measureGeneration != generation || !settings.nativeAaEnableBluetooth) return@launch
+                enablingAndroidBluetooth = false
+                bluetoothStartupJob = null
+                if (result == BluetoothAdapterStartup.Result.READY) {
+                    AppLog.i("NativeAA: the selected Android Bluetooth adapter is ON; starting the handshake.")
+                    resumeAfterDaemonMeasurement(generation)
+                } else {
+                    notStartedReason = "the selected Android Bluetooth adapter did not turn on ($result); enable it in system Settings"
+                    AppLog.w("NativeAA: $notStartedReason")
+                    wakeAwaitingModule = false
+                }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                if (measureGeneration == generation) {
+                    notStartedReason = "the selected Android Bluetooth adapter could not be enabled; enable it in system Settings"
+                    AppLog.w("NativeAA: $notStartedReason: ${e.message}")
+                    wakeAwaitingModule = false
+                }
+            } finally {
+                if (measureGeneration == generation && bluetoothStartupJob === coroutineContext[Job]) {
+                    enablingAndroidBluetooth = false
+                    bluetoothStartupJob = null
+                }
+            }
         }
     }
 
@@ -1284,6 +1553,7 @@ class NativeAaHandshakeManager(
     fun noteSessionEnded(wakePhone: Boolean) {
         wakeStoodDown = !wakePhone
         sessionEndedAt = SystemClock.elapsedRealtime()
+        phoneAwaitingSession = null
         if (!wakePhone) {
             // Automatic workers recheck wakesPhone after waits and before each poke.
             // Do not mutate the shared job slot: a concurrent manual request may now own it.
@@ -1695,31 +1965,66 @@ class NativeAaHandshakeManager(
     fun msSinceOwnSocketClose(mac: String): Long? =
         ownSocketCloseAt[mac.uppercase()]?.let { SystemClock.elapsedRealtime() - it }
 
-    private fun classifyChosen(device: BluetoothDevice): DriverCandidatePolicy.Verdict =
-        BluetoothHelper.classifyDevice(
-            device, BluetoothHelper.pinFor(device, settings.nativePreferredDeviceMac, settings.lastConnectedNativeMac)
-        ).verdict
+    /** The verdict on [mac] from its own records, with no stored MAC vouching for it. */
+    private fun unpinnedVerdict(mac: String): DriverCandidatePolicy.Verdict = try {
+        BluetoothHelper.getBluetoothAdapter(context)?.getRemoteDevice(mac)
+            ?.let { BluetoothHelper.classifyDevice(it, DriverCandidatePolicy.Pin.NONE).verdict }
+            ?: DriverCandidatePolicy.Verdict.UNKNOWN
+    } catch (_: Exception) {
+        DriverCandidatePolicy.Verdict.UNKNOWN
+    }
 
-    /** The chosen addresses that are not phones, read the way the poke loop reads them. */
-    private fun notPhonesAmong(macs: Set<String>): Set<String> {
-        val adapter = try { BluetoothHelper.getBluetoothAdapter(context) } catch (_: Exception) { null } ?: return emptySet()
-        return macs.filterTo(mutableSetOf()) { mac ->
-            try { classifyChosen(adapter.getRemoteDevice(mac)) == DriverCandidatePolicy.Verdict.NOT_A_PHONE }
-            catch (_: Exception) { false }
+    /** "name (mac)" for a log line; the name is blank when the adapter does not know the address. */
+    private fun deviceLabel(mac: String): String {
+        val name = try { BluetoothHelper.getBluetoothAdapter(context)?.getRemoteDevice(mac)?.name } catch (_: Exception) { null }
+        return "${name ?: "unnamed"} ($mac)"
+    }
+
+    /** The wake plan for this moment; an explicit pick heads it while it stands. */
+    private fun currentWakePlan(candidates: BluetoothHelper.DriverCandidates): WakePlanPolicy.WakePlan =
+        WakePlanPolicy.plan(
+            phonesList = settings.nativePhonesList,
+            onlyListed = settings.nativeOnlyListedPhones,
+            learned = settings.nativeLearnedPhones,
+            explicitPick = if (chosenExplicit) pendingSelectionTargetMac else null,
+            linked = candidates.connectedOffered.map { it.address }.toSet(),
+            phones = candidates.offered.map { it.address },
+            backedOffUntil = WakeBackoffs.snapshot(),
+            now = SystemClock.elapsedRealtime()
+        )
+
+    /** Whether the wake plan holds a phone other than [mac]. */
+    private fun wakePlanHasAnother(mac: String): Boolean = WakePlanPolicy.hasAnother(
+        currentWakePlan(
+            BluetoothHelper.driverCandidates(context, settings.nativePhonesList, settings.nativeProvenPhones)
+        ), mac
+    )
+
+    /** State the plan once per composition, then at debug: the loop asks again every pass. */
+    private fun noteWakePlan(plan: WakePlanPolicy.WakePlan, candidates: BluetoothHelper.DriverCandidates) {
+        val backedOff = WakeBackoffs.snapshot()
+        val now = SystemClock.elapsedRealtime()
+        val names = plan.order.joinToString { mac ->
+            "${candidates.deviceFor(mac)?.name ?: "unnamed"} ($mac)"
+        }
+        val line = "NativeAA: wake plan: $names; listed ${settings.nativePhonesList.size}, " +
+            "only listed ${settings.nativeOnlyListedPhones}, learned ${settings.nativeLearnedPhones.size}, " +
+            "linked ${candidates.connectedOffered.size}, " +
+            "backed off ${plan.order.count { WakePlanPolicy.isBackedOff(it, backedOff, now) }}"
+        if (line != wakePlanLogged) {
+            wakePlanLogged = line
+            AppLog.i(line)
+        } else {
+            AppLog.d(line)
         }
     }
 
-    /** Say which chosen targets are skipped as not phones, once per composition, then at debug. */
-    private fun noteDroppedPokeTargets(dropped: Set<String>, chosen: Map<String, BluetoothDevice>) {
-        if (dropped.isEmpty()) return
-        val named = dropped.joinToString { mac -> "${chosen[mac]?.name ?: "unnamed"} ($mac)" }
-        val message = "NativeAA: not poking $named: chosen for Auto Start but not a phone, and a car " +
-            "or headset cannot start Android Auto. Every paired phone is poked instead when that is on."
-        if (dropped != droppedPokeTargetsLogged) {
-            droppedPokeTargetsLogged = dropped
-            AppLog.i(message)
-        } else {
-            AppLog.d(message)
+    /** A round the phone did not answer backs it off; an answer clears it. A stand-down says nothing. */
+    private fun noteWakeOutcome(mac: String, outcome: BluetoothWakePolicy.WakeOutcome) {
+        when (outcome) {
+            BluetoothWakePolicy.WakeOutcome.DIALLED -> WakeBackoffs.noteUnanswered(mac, SystemClock.elapsedRealtime())
+            BluetoothWakePolicy.WakeOutcome.ANSWERED -> WakeBackoffs.clear(mac)
+            else -> {}
         }
     }
 
@@ -1801,7 +2106,37 @@ class NativeAaHandshakeManager(
         reason: BluetoothWakePolicy.WakeReason,
         standDownSince: Long,
         now: Long,
-    ): Boolean = BluetoothRadioCyclePolicy.cycleDecision(
+        waitMs: Long = BluetoothRadioCyclePolicy.CYCLE_AFTER_MS,
+    ): Boolean = radioCycleBlocker(device, reason, standDownSince, now, waitMs) == null
+
+    /**
+     * Counts one failed wake pass for [address].
+     *
+     * Two RFCOMM records are tried per pass, so this runs twice for a pass that reached nothing and
+     * never for one that opened a socket. The streak is deliberately per arming and per address:
+     * one phone's dead link says nothing about another's, and a re-arm is a fresh start.
+     */
+    private fun noteDeadLinkFailure(address: String) {
+        val now = SystemClock.elapsedRealtime()
+        deadLinkFailures[address] = (deadLinkFailures[address] ?: 0) + 1
+        deadLinkSince.getOrPut(address) { now }
+    }
+
+    /** The phone answered, or this arming ended: the next failure starts a new streak. */
+    private fun clearDeadLinkRecord(address: String) {
+        deadLinkFailures.remove(address)
+        deadLinkSince.remove(address)
+        if (deadLinkBlockedLoggedFor == address) deadLinkBlockedLoggedFor = null
+    }
+
+    /** The gate [allowsRadioCycle] is refusing on, for the one line that says so. */
+    private fun radioCycleBlocker(
+        device: BluetoothDevice,
+        reason: BluetoothWakePolicy.WakeReason,
+        standDownSince: Long,
+        now: Long,
+        waitMs: Long = BluetoothRadioCyclePolicy.CYCLE_AFTER_MS,
+    ): BluetoothRadioCyclePolicy.Blocker? = BluetoothRadioCyclePolicy.blocker(
         sdkInt = Build.VERSION.SDK_INT,
         verdict = BluetoothRadioCyclePolicy.Verdict.of(settings.nativeAaRadioCycleVerdict),
         reason = reason,
@@ -1816,6 +2151,7 @@ class NativeAaHandshakeManager(
         lastCycleMs = lastRadioCycleAt,
         cyclesUsed = radioCycles,
         now = now,
+        waitMs = waitMs,
     )
 
     /** A call rides on the link a cycle would drop, and the audio mode is the read that needs no permission. */
@@ -1834,7 +2170,12 @@ class NativeAaHandshakeManager(
      */
     @SuppressLint("MissingPermission")
     @Suppress("DEPRECATION")
-    private suspend fun cycleOwnRadio(device: BluetoothDevice, standDownSince: Long, now: Long) {
+    private suspend fun cycleOwnRadio(
+        device: BluetoothDevice,
+        standDownSince: Long,
+        now: Long,
+        linkWasAbsent: Boolean = false,
+    ) {
         val adapter = BluetoothHelper.getBluetoothAdapter(context)
         val enabled = try { adapter != null && adapter.isEnabled } catch (e: Exception) { false }
         if (adapter == null || !enabled) {
@@ -1884,7 +2225,7 @@ class NativeAaHandshakeManager(
                 SystemClock.elapsedRealtime() + BluetoothRadioCyclePolicy.POST_CYCLE_QUIET_MS
         }
         // Null where the radio never went down: nothing was cycled, so nothing was measured either.
-        noteRadioCycleOutcome(verdict, if (offReached) onReached else null)
+        noteRadioCycleOutcome(verdict, if (offReached) onReached else null, linkWasAbsent)
     }
 
     /**
@@ -1915,7 +2256,11 @@ class NativeAaHandshakeManager(
      * Records what the cycle cost, on the first one this unit ever made. A radio that never came
      * back is settled immediately; anything else waits for the unit's own stack to reconnect.
      */
-    private fun noteRadioCycleOutcome(verdict: BluetoothRadioCyclePolicy.Verdict, backOn: Boolean?) {
+    private fun noteRadioCycleOutcome(
+        verdict: BluetoothRadioCyclePolicy.Verdict,
+        backOn: Boolean?,
+        linkWasAbsent: Boolean = false,
+    ) {
         when (backOn) {
             null -> AppLog.w(
                 "NativeAA: this unit's Bluetooth never went down, so nothing was cycled and nothing " +
@@ -1935,11 +2280,17 @@ class NativeAaHandshakeManager(
                 delay(window)
                 BluetoothHelper.handsFreeLinkState(context, includeGatewayRole = false)
             }
-            val measured = BluetoothRadioCyclePolicy.verdictFrom(backOn, link)
+            val measured = BluetoothRadioCyclePolicy.verdictFrom(backOn, link, linkWasAbsent)
             if (!BluetoothRadioCyclePolicy.recordable(measured)) {
                 AppLog.i(
-                    "NativeAA: this unit would not say whether its hands-free link came back after " +
-                        "the Bluetooth cycle, so whether cycling works here stays unmeasured."
+                    if (linkWasAbsent) {
+                        "NativeAA: this cycle was taken for a phone that held no link at all, so a " +
+                            "link that is still missing says nothing about this unit's radio — it " +
+                            "stays unmeasured rather than being condemned to never cycle again."
+                    } else {
+                        "NativeAA: this unit would not say whether its hands-free link came back " +
+                            "after the Bluetooth cycle, so whether cycling works here stays unmeasured."
+                    }
                 )
                 return@launch
             }
@@ -2072,6 +2423,8 @@ class NativeAaHandshakeManager(
      * nothing answered: a budget counted in attempts must not spend one on the first.
      */
     private suspend fun pokeDevice(device: BluetoothDevice, holdMs: Long): BluetoothWakePolicy.WakeOutcome {
+        // Only a poke that connects can be refused; every other way out of here says nothing about it.
+        lastPokeRefusedMac = null
         // Credentials may queue this worker before the OEM carrier is selected. Never let
         // that stale Android-radio job compete with the manufacturer's HFP/AA connection.
         if (usesHctCarrier()) return BluetoothWakePolicy.WakeOutcome.STOOD_DOWN
@@ -2106,16 +2459,54 @@ class NativeAaHandshakeManager(
             when (action) {
                 BluetoothRadioCyclePolicy.StandDownAction.CYCLE_RADIO -> {
                     cycleOwnRadio(device, standDownSince, now)
-                    return BluetoothWakePolicy.WakeOutcome.STOOD_DOWN
+                    return BluetoothWakePolicy.standDownOutcome(decision.reason)
                 }
                 BluetoothRadioCyclePolicy.StandDownAction.NOTHING -> {
                     noteHandsFreePokeSkip(device, decision.reason)
-                    return BluetoothWakePolicy.WakeOutcome.STOOD_DOWN
+                    return BluetoothWakePolicy.standDownOutcome(decision.reason)
                 }
                 BluetoothRadioCyclePolicy.StandDownAction.ESCALATED_WAKE -> Unit
             }
         } else {
             handsFreeStandDownSince.remove(device.address)
+            // A link that is absent makes the poke the only thing that could raise it, so a failed
+            // poke is retried rather than stood down. What it must not do is retry forever: where
+            // this unit's stack will not raise the link, the loop used to poke every 15 s with no
+            // end and the card sat at "Waking your phone" until the radio was cycled by hand. Once
+            // the failures are evidence rather than a slow phone, the cycle that cured it is chosen
+            // instead — under the same gates that make it safe, and once per arming.
+            val now = SystemClock.elapsedRealtime()
+            val firstFailure = deadLinkSince[device.address]
+            if (firstFailure != null &&
+                DeadLinkRecoveryPolicy.shouldCycle(
+                    failedPokes = deadLinkFailures[device.address] ?: 0,
+                    reason = decision.reason,
+                    streakAgeMs = now - firstFailure,
+                )
+            ) {
+                if (allowsRadioCycle(
+                        device, decision.reason, firstFailure, now,
+                        waitMs = DeadLinkRecoveryPolicy.MIN_STREAK_MS,
+                    )
+                ) {
+                    cycleOwnRadio(device, firstFailure, now, linkWasAbsent = true)
+                    clearDeadLinkRecord(device.address)
+                    return BluetoothWakePolicy.WakeOutcome.STOOD_DOWN
+                }
+                // Said once per arming rather than every pass: the streak that earned the cycle is
+                // the useful line, and a refusal nobody explains is what hid the previous version
+                // of this policy never firing at all.
+                if (deadLinkBlockedLoggedFor != device.address) {
+                    deadLinkBlockedLoggedFor = device.address
+                    AppLog.i(
+                        "NativeAA: ${deadLinkFailures[device.address] ?: 0} failed pokes at " +
+                            "${device.name ?: "unnamed"} (${device.address}) over " +
+                            "${(now - firstFailure) / 1000}s earn a radio cycle, but " +
+                            "${radioCycleBlocker(device, decision.reason, firstFailure, now)} " +
+                            "refuses it."
+                    )
+                }
+            }
         }
         // Recorded here rather than after a successful connect, so a target whose Bluetooth is off
         // still produces the verdict: it reads as absent, which is the arm that raises.
@@ -2166,13 +2557,17 @@ class NativeAaHandshakeManager(
                     // connect()", and a hold that keeps it set would stall the next poke for
                     // nothing - the phone is already awake by then.
                     pokeConnectingTo = null
+                    // The socket reached the phone, so whatever this unit's link was doing, the
+                    // dead-link streak is over and the next session end starts from nothing.
+                    clearDeadLinkRecord(device.address)
                     // Named, not just the UUID: which record we ended up on is the first thing to
                     // check when a reporter's calls come out of the phone instead of the car.
                     AppLog.i("NativeAA: Successfully poked ${device.name} via $profile. Holding ${holdMs}ms...")
                     // Counted before the hold, so a poke that is cancelled mid-hold still counts:
                     // the phone answered, which is the whole point of the count.
                     pokesSinceLastAccept++
-                    holdPoke(socket, device, profile, uuid, holdMs)
+                    val refused = holdPoke(socket, device, profile, uuid, holdMs)
+                    lastPokeRefusedMac = if (refused) device.address else null
                     return BluetoothWakePolicy.WakeOutcome.ANSWERED
                 } catch (e: CancellationException) {
                     // Rethrow instead of falling through to the next UUID: a cancelled poke (e.g.
@@ -2185,6 +2580,7 @@ class NativeAaHandshakeManager(
                     // saw the attempt and never its outcome. Address as well as name, because
                     // getName() is null for an unbonded device.
                     AppLog.i("NativeAA: Poke via $profile to ${device.name ?: "unnamed"} (${device.address}) failed: ${e.message}")
+                    noteDeadLinkFailure(device.address)
                 } finally {
                     pokeConnectingTo = null
                     socket?.let { closePhoneSocket(it) }
@@ -2230,42 +2626,74 @@ class NativeAaHandshakeManager(
      * not silent. A phone moves its hands-free profile to connecting on our incoming connection and
      * then waits for us to open the exchange, so a silent hold times out there and never becomes the
      * connected profile Android Auto requires before it will start wireless setup.
+     *
+     * Returns true when the phone refused the hands-free connection outright. A refusing phone drops
+     * its whole link within half a second, so the hold ends there and the caller asks again on
+     * [HandsFreeRefusalPolicy]'s slower cadence.
      */
+    @SuppressLint("MissingPermission")
     private suspend fun holdPoke(
         socket: BluetoothSocket,
         device: BluetoothDevice,
         profile: String,
         uuid: UUID,
         holdMs: Long
-    ) {
+    ): Boolean {
         if (!shouldInitiateSlc(standingInForHfp) || !BluetoothWakePolicy.carriesServiceLevelConnection(uuid)) {
             delay(holdMs)
-            return
+            return false
         }
-        // Written from the walk's own coroutine and read after the scope below joins it, which is
-        // the ordering edge. A poke cancelled by a real handshake landing never reaches the report.
-        var reached = HfpSlcInitiator.Stage.IDLE
+        // Written from the walk's own coroutine. Read once mid-hold, for the refusal check, and again
+        // after the scope below joins it, which is the ordering edge for the report. A poke cancelled
+        // by a real handshake landing never reaches either.
+        val reached = java.util.concurrent.atomic.AtomicReference(HfpSlcInitiator.Stage.IDLE)
+        var linkAfterProbe = BluetoothWakePolicy.TargetLink.UNREADABLE
         coroutineScope {
             // A child of this poke, not of the service scope, so cancelling the poke job unwinds it
             // and joins it before pokeDevice()'s own finally closes the socket underneath it.
             val slc = launch(CoroutineName("NativeAa-HfpSlc-${device.address}")) {
                 serveHfpSocket(socket, "$profile poke to ${device.address}", initiate = true, closeWhenDone = false) {
-                    reached = it
+                    reached.set(it)
                 }
             }
             try {
-                delay(holdMs)
+                // A refusing phone drops its whole link within half a second, and holding a socket it
+                // has already let go of only delays the next ask.
+                val probeMs = minOf(HandsFreeRefusalPolicy.LINK_PROBE_MS, holdMs)
+                delay(probeMs)
+                linkAfterProbe = BluetoothWakePolicy.TargetLink.of(BluetoothHelper.deviceConnectionState(device))
+                if (!HandsFreeRefusalPolicy.refused(reached.get(), linkAfterProbe)) delay(holdMs - probeMs)
             } finally {
                 slc.cancel()
             }
         }
-        HfpServiceRecordPolicy.standInRefusalReason(initiated = true, stage = reached)?.let { why ->
+        val stage = reached.get()
+        if (stage == HfpSlcInitiator.Stage.ESTABLISHED) {
+            if (HandsFreeRefusalPolicy.retiresRefusal(device.address, handsFreeRefuserMac)) {
+                handsFreeRefuserMac = null
+                ConnectionIssues.clear(context, ConnectionIssue.PHONE_REFUSED_HANDS_FREE)
+            }
+            return false
+        }
+        if (HandsFreeRefusalPolicy.refused(stage, linkAfterProbe)) {
+            AppLog.w(
+                "NativeAA: ${device.name ?: "unnamed"} (${device.address}) took the hands-free " +
+                    "connection and dropped its whole link at once, so it is refusing another Bluetooth " +
+                    "audio device. Phones hold two at a time, and the car's own Bluetooth plus earbuds " +
+                    "or a headset fill them: disconnect one and this unit connects by itself."
+            )
+            handsFreeRefuserMac = device.address
+            ConnectionIssues.raiseOnce(context, ConnectionIssue.PHONE_REFUSED_HANDS_FREE)
+            return true
+        }
+        HfpServiceRecordPolicy.standInRefusalReason(initiated = true, stage = stage)?.let { why ->
             AppLog.i(
                 "NativeAA: the hands-free connection to ${device.name ?: "unnamed"} " +
                     "(${device.address}) did not complete in ${holdMs}ms: $why. Android Auto will " +
                     "not start wireless setup without one."
             )
         }
+        return false
     }
 
     /**
@@ -2287,7 +2715,7 @@ class NativeAaHandshakeManager(
         // isActive() is "started, and the listener not closed for this session": the accept loop
         // is launched in the same start() call, so this is as close to "accepting" as there is.
         if (!EarlyWakePolicy.mayWakeBeforeCredentials(
-                listenersOpen = isActive() || measuringDaemon,
+                listenersOpen = isActive() || measuringDaemon || enablingAndroidBluetooth,
                 credentialsPresent = credentials != null,
                 userExited = userExited,
                 sessionUp = commManager.isConnected,
@@ -2317,6 +2745,8 @@ class NativeAaHandshakeManager(
         // lastPokeTriggerCredentials, so without this the next credential redelivery cancelled the
         // poke aimed at the phone the user had just picked and went back to waking everybody.
         if (manualPokeInFlight) {
+            // A pick past its rounds that only refuses hands over after its next ask; none is cut short.
+            wakeLoopWaited = true
             AppLog.i("NativeAA: a chosen driver's wake poke is running — not replacing it with the multi-device loop.")
             return
         }
@@ -2329,6 +2759,11 @@ class NativeAaHandshakeManager(
             return
         }
         // No route yet, and the one being measured is probably the module: an HFP poke is wasted.
+        if (enablingAndroidBluetooth) {
+            wakeAwaitingModule = true
+            AppLog.i("NativeAA: the selected Android Bluetooth adapter is still turning on, so the wake waits.")
+            return
+        }
         if (measuringDaemon) {
             wakeAwaitingModule = true
             AppLog.i("NativeAA: the vendor daemon is still being asked for a route, so the wake waits for it.")
@@ -2472,62 +2907,40 @@ class NativeAaHandshakeManager(
                 // Two questions, two answers. Skipping a poke is retried seconds later; forgetting
                 // a MAC is permanent, so it needs evidence the device is really gone rather than an
                 // adapter that happened to be off. Both are in the policy.
-                val selectedMacs = settings.nativePokeBtMacs
                 val manufacturerPairing = BluetoothPeerDiscovery.manufacturerInventory(context)
-                val chosen = LinkedHashMap<String, BluetoothDevice>()
-                val notPhones = mutableSetOf<String>()
-                val staleMacs = mutableSetOf<String>()
-                selectedMacs.forEach { mac ->
-                    val reading = bondReadingFor(adapter, mac)
-                    if (BluetoothWakePolicy.mayPoke(reading)) {
-                        try {
-                            val device = adapter.getRemoteDevice(mac)
-                            chosen[mac] = device
-                            if (classifyChosen(device) == DriverCandidatePolicy.Verdict.NOT_A_PHONE) notPhones.add(mac)
-                        } catch (e: Exception) {}
-                    }
-                    // Android's missing bond is not an unpair event from an external module.
-                    // Keep the user's preference, but do not make it eligible for Android poke.
-                    if (BluetoothWakePolicy.shouldForget(
-                            reading, manufacturerPairing.manufacturerPairing(mac)
-                        )) staleMacs.add(mac)
+                val learnedMacs = settings.nativeLearnedPhones
+                // Android's missing bond is not an unpair event from an external module, so the
+                // manufacturer history is asked too before a learned phone is forgotten.
+                val staleLearned = learnedMacs.filter { mac ->
+                    BluetoothWakePolicy.shouldForget(
+                        bondReadingFor(adapter, mac), manufacturerPairing.manufacturerPairing(mac)
+                    )
                 }
-                if (staleMacs.isNotEmpty()) {
-                    AppLog.w("NativeAA: Dropping wake poke MAC(s) no longer paired: $staleMacs")
-                    settings.nativePokeBtMacs = selectedMacs - staleMacs
+                if (staleLearned.isNotEmpty()) {
+                    AppLog.w("NativeAA: Dropping learned phone(s) no longer paired: $staleLearned")
+                    settings.nativeLearnedPhones = learnedMacs - staleLearned.toSet()
                 }
-                val devicesToPoke = when (val target = PokeTargetPolicy.targets(
-                    selectedMacs - staleMacs, settings.nativePokeAllPairedDevices, notPhones
-                )) {
-                    is PokeTargets.Selected -> {
-                        noteDroppedPokeTargets(target.dropped, chosen)
-                        target.macs.mapNotNull { chosen[it] }
-                    }
-                    PokeTargets.AllPaired -> {
-                        noteDroppedPokeTargets(notPhones, chosen)
-                        AppLog.w("NativeAA: No wake poke phone selected, and poking all paired devices is on. Poking every paired phone...")
-                        // Only a phone answers Native AA: the one advertising the Audio Gateway
-                        // record this poke dials. A dongle, a radio or a watch holds the hands-free
-                        // slot for nothing, so a device ruled out is never poked here; a MAC chosen
-                        // in Auto Start settings is poked without this question.
-                        val candidates = BluetoothHelper.driverCandidates(
-                            context, settings.nativePreferredDeviceMac, settings.lastConnectedNativeMac
-                        )
-                        if (candidates.offered.isEmpty()) {
-                            AppLog.w(
-                                "NativeAA: no paired device advertises the Audio Gateway record, so nothing " +
-                                    "is poked. Choose the phone in Auto Start settings if this is wrong."
-                            )
-                        } else if (candidates.hidden.isNotEmpty()) {
-                            AppLog.i("NativeAA: ${candidates.hidden.size} paired device(s) are not phones and are not poked.")
-                        }
-                        candidates.offered
-                    }
-                    PokeTargets.None -> {
-                        noteDroppedPokeTargets(notPhones, chosen)
-                        AppLog.w("NativeAA: No wake poke phone selected, so nothing is poked. Choose one in Auto Start settings.")
-                        emptyList()
-                    }
+                val candidates = BluetoothHelper.driverCandidates(
+                    context, settings.nativePhonesList, settings.nativeProvenPhones
+                )
+                val plan = currentWakePlan(candidates)
+                noteWakePlan(plan, candidates)
+                val plannedDevices = plan.order.mapNotNull { mac ->
+                    candidates.offered.firstOrNull { it.address.equals(mac, ignoreCase = true) }
+                }
+                // Each pass, not only a restart: a redelivery of the same credentials never restarts a running loop.
+                dropExpiredRefusingPick()
+                // Only these phones can leave the refusing pick out; a pick the driver named keeps its slow asks.
+                val unplannedPick = HandsFreeRefusalPolicy.unplannedAsk(refusingPick.reference, plannedDevices.map { it.address })
+                    ?.let { mac -> try { adapter.getRemoteDevice(mac) } catch (_: Exception) { null } }
+                val devicesToPoke = plannedDevices + listOfNotNull(unplannedPick)
+                if (candidates.offered.isEmpty()) {
+                    AppLog.w(
+                        "NativeAA: no paired device advertises the Audio Gateway record, so nothing " +
+                            "is poked. Choose the phone in Auto Start settings if this is wrong."
+                    )
+                } else if (candidates.hidden.isNotEmpty()) {
+                    AppLog.i("NativeAA: ${candidates.hidden.size} paired device(s) are not phones and are not poked.")
                 }
 
                 if (devicesToPoke.isEmpty()) {
@@ -2556,6 +2969,12 @@ class NativeAaHandshakeManager(
                         AppLog.i("NativeAA: USB/other session became active mid-poke. Stopping poke loop.")
                         break
                     }
+                    val refusingStamp = IntArray(1)
+                    val refusing = refusingPick.get(refusingStamp)?.takeIf { it.mac.equals(device.address, ignoreCase = true) }
+                    if (refusing != null && !HandsFreeRefusalPolicy.askDue(refusing, SystemClock.elapsedRealtime())) continue
+                    val planKey = device.address.uppercase()
+                    val planRefusal = if (refusing == null) planRefusals[planKey] else null
+                    if (!HandsFreeRefusalPolicy.planAskDue(planRefusal, SystemClock.elapsedRealtime())) continue
 
                     // Pre-flight: Ensure WiFi credentials (SSID/IP) are ready before connecting RFCOMM to phone.
                     // If RFCOMM connects before WiFi credentials exist, the phone times out after 10s waiting for WifiStartRequest.
@@ -2602,7 +3021,9 @@ class NativeAaHandshakeManager(
 
                     // An escalated wake took this phone's hands-free slot and bought nothing. The
                     // ordinary loop would keep re-taking it, so the link would never come back.
-                    if (HandsFreeWakeEscalationPolicy.escalationSpent(escalatedWakes, pokesSinceLastAccept)) {
+                    // A refusing pick holds no link to give back.
+                    if (refusing == null &&
+                        HandsFreeWakeEscalationPolicy.escalationSpent(escalatedWakes, pokesSinceLastAccept)) {
                         if (escalationSpentLoggedFor != device.address) {
                             escalationSpentLoggedFor = device.address
                             AppLog.i("NativeAA: Leaving ${device.name ?: "unnamed"} (${device.address}) " +
@@ -2617,7 +3038,25 @@ class NativeAaHandshakeManager(
                     if (!wakesPhone()) break
                     AppLog.i("NativeAA: Attempting active poke to device: ${device.name} (${device.address})...")
                     ConnectionStageTracker.report(ConnectionStage.WAKING_PHONE)
-                    pokeDevice(device, holdMs = 15000)
+                    noteWakeOutcome(device.address, pokeDevice(device, holdMs = 15000))
+                    if (refusing == null) {
+                        val next = HandsFreeRefusalPolicy.afterPlanAsk(
+                            device.address, planRefusal,
+                            refused = lastPokeRefusedMac.equals(device.address, ignoreCase = true),
+                            nowMs = SystemClock.elapsedRealtime()
+                        )
+                        // Conditional writes: a handshake from this phone that removed it meanwhile wins.
+                        when {
+                            planRefusal != null && next != null -> planRefusals.replace(planKey, planRefusal, next)
+                            planRefusal != null -> planRefusals.remove(planKey, planRefusal)
+                            next != null -> planRefusals.putIfAbsent(planKey, next)
+                        }
+                    }
+                    if (refusing != null) changeRefusingPick(refusingStamp[0]) { pick ->
+                        if (pick?.mac == refusing.mac && pick.firstRefusalAtMs == refusing.firstRefusalAtMs) {
+                            pick.copy(lastAskAtMs = SystemClock.elapsedRealtime())
+                        } else pick
+                    }
                 }
 
                 // [BUG_FIX] Say out loud that the phone answers but never calls back. Untold, that
@@ -2665,9 +3104,9 @@ class NativeAaHandshakeManager(
         val carrier = moduleCarrier
         if (carrier == null) {
             // The route is still being measured; hold the wake for the channel, as triggerPoke does.
-            if (!measuringDaemon) return false
+            if (!measuringDaemon && !enablingAndroidBluetooth) return false
             wakeAwaitingModule = true
-            AppLog.i("NativeAA: the vendor daemon is still being asked for a route, so the wake waits for it.")
+            AppLog.i("NativeAA: the Bluetooth route is not ready yet, so the wake waits for it.")
             return true
         }
         wakeStoodDown = false
@@ -2684,6 +3123,12 @@ class NativeAaHandshakeManager(
      * Start a manual poke (wakeup) for a specific Bluetooth device.
      */
     fun manualPoke(address: String) {
+        if (enablingAndroidBluetooth) {
+            pendingSelectionTargetMac = address
+            wakeAwaitingModule = true
+            AppLog.i("NativeAA: holding the chosen phone's wake until the selected Bluetooth adapter is ON.")
+            return
+        }
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
             (moduleCarrier as? HctWppOwner.Client)?.let {
                 wakeStoodDown = false
@@ -2721,8 +3166,14 @@ class NativeAaHandshakeManager(
             // for. Left set, a redelivery of unchanged credentials during this poke reads as "the
             // loop is already running for these" and the loop is never started again.
             lastPokeTriggerCredentials = null
+            clearRefusingPick()
+            wakeLoopWaited = false
             manualPokeInFlight = true
             pokeJob = scope.launch(Dispatchers.IO + CoroutineName("NativeAa-ManualWakeup")) {
+                var handsOverToWakePlan = false
+                var explicitWake = false
+                var heldHandsFree = false
+                var refusalHandsOver = false
                 try {
                     // Pre-flight: Ensure WiFi credentials (SSID/IP) are ready before connecting RFCOMM to phone.
                     if (credentials == null) {
@@ -2746,11 +3197,23 @@ class NativeAaHandshakeManager(
                     // reopened, so the phone the driver had just left won the race back in.
                     val wakeStartedAt = SystemClock.elapsedRealtime()
                     var roundsDialled = 0
-                    var outcome = BluetoothWakePolicy.WakeOutcome.STOOD_DOWN
+                    // Null until a real pokeDevice round returns: a skipped pass is not a stand-down.
+                    var outcome: BluetoothWakePolicy.WakeOutcome? = null
+                    // A phone that refused the link is asked again, slowly, past the ordinary rounds
+                    // and whatever later rounds do, so the driver putting earbuds away is all it
+                    // takes. See HandsFreeRefusalPolicy.
+                    var firstRefusalAt = 0L
                     val pickStamp = selectionTargetSetAt
-                    fun keepWaking() = NativeDriverSelectionPolicy.chosenWakeContinues(
-                        outcome, roundsDialled, SystemClock.elapsedRealtime() - wakeStartedAt
+                    val explicitPick = chosenExplicit
+                    val fromPlan = chosenFromPlan
+                    fun ordinaryRoundsLeft() = NativeDriverSelectionPolicy.chosenWakeContinues(
+                        outcome, roundsDialled, SystemClock.elapsedRealtime() - wakeStartedAt, explicitPick, fromPlan
                     )
+                    fun keepWaking() = ordinaryRoundsLeft() ||
+                        HandsFreeRefusalPolicy.keepsAsking(firstRefusalAt, SystemClock.elapsedRealtime())
+                    // Asked before the slow asks hand over, not only after: a handover the plan cannot take ends both wakes.
+                    fun planCanStart() = selectionTargetSetAt == pickStamp && isActive() && isActive &&
+                        !commManager.isConnected && !isHandshakeInFlight() && !isHandoffSettling()
                     while (keepWaking()) {
                         if (!isActive() || !isActive || isHandshakeInFlight() || isHandoffSettling()) break
                         if (usesHctCarrier()) {
@@ -2772,17 +3235,26 @@ class NativeAaHandshakeManager(
                         // The pill shows this wake like the retry loop's: waking while a round
                         // runs, back to waiting after one the phone did not answer.
                         ConnectionStageTracker.report(ConnectionStage.WAKING_PHONE)
+                        // Read before the round: a handshake or a new pick that clears it meanwhile wins.
+                        val roundStamp = refusingPick.stamp
                         outcome = pokeDevice(device, holdMs = 20000)
+                        if (firstRefusalAt == 0L && lastPokeRefusedMac.equals(device.address, ignoreCase = true)) {
+                            firstRefusalAt = SystemClock.elapsedRealtime()
+                        }
                         AppLog.i("NativeAA: Manual poke to ${device.name} finished.")
+                        noteWakeOutcome(device.address, outcome)
                         // A cancelled job's blocking connect can return after a newer pick.
                         if (selectionTargetSetAt == pickStamp &&
                             pendingSelectionTargetMac.equals(device.address, ignoreCase = true)) {
                             val lapsed = NativeDriverSelectionPolicy.pickLapsedAfterRound(
-                                outcome, chosenWakeAnswered, chosenWakeUnanswered)
+                                outcome, chosenWakeAnswered, chosenWakeUnanswered, fromPlan)
                             if (outcome == BluetoothWakePolicy.WakeOutcome.ANSWERED) chosenWakeAnswered = true
                             if (chosenExplicit && lapsed != chosenWakeUnanswered) {
                                 chosenWakeUnanswered = lapsed
-                                if (lapsed) {
+                                if (lapsed && outcome == BluetoothWakePolicy.WakeOutcome.HELD_LINK) {
+                                    AppLog.i("NativeAA: ${device.name ?: "unnamed"} (${device.address}) " +
+                                        "holds a hands-free link and was not woken, so other phones are let in once the first 30s pass.")
+                                } else if (lapsed) {
                                     AppLog.i("NativeAA: ${device.name ?: "unnamed"} (${device.address}) did not answer a whole " +
                                         "wake round, so other phones are let in once the first 30s pass.")
                                 } else {
@@ -2795,10 +3267,62 @@ class NativeAaHandshakeManager(
                             ConnectionStageTracker.retreat(ConnectionStage.WAKING_PHONE, ConnectionStage.WAITING_FOR_PHONE)
                         }
                         if (NativeDriverSelectionPolicy.wakeRoundSpent(outcome)) roundsDialled++
-                        if (keepWaking()) delay(POKE_RETRY_GAP_MS)
+                        // Only the refusal keeps this wake alive, so the other phones get their turns.
+                        if (!ordinaryRoundsLeft() && keepWaking() && isActive && selectionTargetSetAt == pickStamp) {
+                            // Binder reads per bonded phone, so outside the compareAndSet below.
+                            val otherPhones = wakePlanHasAnother(device.address)
+                            val planReady = planCanStart()
+                            var step = HandsFreeRefusalPolicy.AfterRounds.KEEP_SLOT
+                            val written = selectionTargetSetAt == pickStamp && changeRefusingPick(roundStamp) { _ ->
+                                step = HandsFreeRefusalPolicy.afterRounds(
+                                    otherPhones = otherPhones,
+                                    credentialsReady = credentials != null,
+                                    namedByDriver = explicitPick && !fromPlan,
+                                    wakeLoopWaits = wakeLoopWaited,
+                                    planCanStart = planReady
+                                )
+                                if (step == HandsFreeRefusalPolicy.AfterRounds.KEEP_SLOT) null else
+                                    HandsFreeRefusalPolicy.RefusingPick(
+                                        device.address, firstRefusalAt, SystemClock.elapsedRealtime(),
+                                        namedByDriver = explicitPick && !fromPlan
+                                    )
+                            }
+                            if (written && step == HandsFreeRefusalPolicy.AfterRounds.HAND_OVER) {
+                                refusalHandsOver = true
+                                break
+                            }
+                        }
+                        if (keepWaking()) {
+                            val gap = HandsFreeRefusalPolicy.gapMs(firstRefusalAt, SystemClock.elapsedRealtime(), POKE_RETRY_GAP_MS)
+                            // Only when that ask will happen: the window can close during the gap.
+                            if (HandsFreeRefusalPolicy.keepsAsking(firstRefusalAt, SystemClock.elapsedRealtime() + gap)) {
+                                AppLog.i("NativeAA: asking ${device.name ?: "unnamed"} again in ${gap / 1000}s, " +
+                                    "until it has a free Bluetooth audio place for this unit.")
+                            }
+                            delay(gap)
+                        }
                     }
+                    explicitWake = explicitPick
+                    heldHandsFree = outcome == BluetoothWakePolicy.WakeOutcome.HELD_LINK
+                    // A refusal handover stands on the reading that chose it: a second read could end both wakes.
+                    handsOverToWakePlan = (refusalHandsOver && selectionTargetSetAt == pickStamp && isActive) ||
+                        (NativeDriverSelectionPolicy.handsOverToWakePlan(outcome, explicitPick, fromPlan) && planCanStart())
                 } finally {
                     manualPokeInFlight = false
+                    // Edge triggered: without this the loop waits for the next credential delivery.
+                    if (handsOverToWakePlan) {
+                        if (refusalHandsOver) {
+                            AppLog.i("NativeAA: ${deviceLabel(device.address)} refuses the hands-free link, so the " +
+                                "wake plan wakes the other phones between the asks to it.")
+                        } else if (heldHandsFree) {
+                            AppLog.i("NativeAA: ${deviceLabel(device.address)} " +
+                                "held its hands-free link through the requested wake, so the wake plan takes over.")
+                        } else {
+                            AppLog.i("NativeAA: ${deviceLabel(device.address)} did not answer the " +
+                                "${if (explicitWake) "requested" else "automatic pick's"} wake, so the wake plan takes over.")
+                        }
+                        triggerPoke()
+                    }
                 }
             }
         } catch (e: Exception) {
@@ -3197,6 +3721,7 @@ class NativeAaHandshakeManager(
     private fun resetJoinRefusals() {
         consecutiveJoinRefusals = 0
         lastJoinRefusalAtMs = 0L
+        joinsWithoutSession.clear()
     }
 
     /** Set by [WppTcpServer] on a dial it turned away, read by the landing that follows. */
@@ -3307,6 +3832,9 @@ class NativeAaHandshakeManager(
         // the phone is associating and there is nothing to gain by being busy.
         var retiredSilentRecord = false
         var abortedLocally = false
+        // Whether this end is a fast re-wake of a phone already on our network, or our own withdrawal of
+        // that network. Backing it off would wake another phone first; past the fast re-wakes it is backed off.
+        var phoneOnOurNetwork = false
         // Whether the phone closed the held channel itself; closing our end after that is not a
         // close of ours. See BtAutoDisconnectPolicy.closeIsOurs.
         var phoneClosedChannel = false
@@ -3314,7 +3842,15 @@ class NativeAaHandshakeManager(
         // actually hosting, and a saved transport does not reach the running launcher until it is
         // re-armed.
         val transport = launcher.strategy
-        val session = WppHandshakeSession(holdsChannel = true, versionNegotiated = link.versionNegotiated)
+        // The bound in force for this exchange; null keeps the SETTLING rules on every other transport.
+        val joinedBoundMs = if (transport == NativeStrategy.HOTSPOT) {
+            NativeHandoffPolicy.joinedWaitMs(joinsFor(link.peerAddress), null)
+        } else {
+            null
+        }
+        val session = WppHandshakeSession(
+            holdsChannel = true, versionNegotiated = link.versionNegotiated, joinedTimeoutMs = joinedBoundMs
+        )
         // Everything the phone sends, in order. Replaces the single bounded read this used to do:
         // types 6 and 7 arrive *after* the credentials go out, so a one-shot read could never see
         // them, and the phone is free to interject a ping at any point in between.
@@ -3353,16 +3889,12 @@ class NativeAaHandshakeManager(
                 return@withContext
             }
 
-            // The wake poke target only, and only when no phone is chosen. Writing the auto-start
-            // list here turned Bluetooth auto-start on for a user who never asked, and undid a clear.
-            // Only for a phone on this unit's own radio: an address behind an external module is
-            // one nothing in android.bluetooth can dial.
-            val chosenMacs = settings.nativePokeBtMacs
-            if (link.persistPeerForAutoStart && peerAddress != null &&
-                PokeTargetPolicy.adoptsHandshakedDevice(chosenMacs, notPhonesAmong(chosenMacs))) {
-                AppLog.i("NativeAA: Saving $peerAddress ($peerName) as the wake poke device.")
-                settings.nativePokeBtMacs = setOf(peerAddress)
-            }
+            // Learned at SSL, not here: a handshake that dies earlier proves nothing. A phone behind
+            // an external module is never learned, since nothing in android.bluetooth can dial it.
+            if (link.persistPeerForAutoStart && peerAddress != null) phoneAwaitingSession = peerAddress
+            if (peerAddress != null) WakeBackoffs.clear(peerAddress)
+            if (peerAddress != null) clearRefusingPick(onlyMac = peerAddress)
+            if (peerAddress != null) planRefusals.remove(peerAddress.uppercase())
 
             val output = link.output
 
@@ -3387,6 +3919,8 @@ class NativeAaHandshakeManager(
 
             var stageEnteredAt = SystemClock.elapsedRealtime()
             var readerClosed = false
+            // How long into WppStage.JOINED the phone closed the channel, or null while it is open.
+            var joinedClosedAfterMs: Long? = null
             // Filled in once the credentials resolve, before any action can need them.
             var credSsid = ""
             var credPsk = ""
@@ -3490,6 +4024,9 @@ class NativeAaHandshakeManager(
                             launcher.triggerWifiDirectRefresh()
                             return
                         }
+                        // Before the credentials, so the screen is lit by the time the phone's DHCP
+                        // goes out: dark, this unit's WiFi can drop it, and the join then fails.
+                        joinScreenWake.begin(link, consecutiveJoinRefusals)
                         sendWifiSecurityResponse(
                             output, credSsid, credPsk, credBssid,
                             live!!.identity
@@ -3531,8 +4068,17 @@ class NativeAaHandshakeManager(
                         // from this stamp. The session caps the total.
                         ifOwner(link) { handoffSettlingSince = SystemClock.elapsedRealtime() }
                     }
+                    WppAction.AwaitSession -> {
+                        AppLog.i("NativeAA: the phone is on our network; waiting up to ${(joinedBoundMs ?: 0L) / 1000}s for its session.")
+                        // Re-stamped so the poke stays off the radio for the whole bound, as ExtendSettle does.
+                        ifOwner(link) { handoffSettlingSince = SystemClock.elapsedRealtime() }
+                    }
                     WppAction.CompleteSuccess -> {
                         AppLog.i("NativeAA: WiFi session landed. Holding the Bluetooth channel for the session and answering the phone's pings, as a head unit does.")
+                        joinScreenWake.end(link, "the session landed")
+                        // A phone that projects had a place for this unit, whatever it said before.
+                        handsFreeRefuserMac = null
+                        ConnectionIssues.clear(context, ConnectionIssue.PHONE_REFUSED_HANDS_FREE)
                         holdingSince = SystemClock.elapsedRealtime()
                         lastHoldSummaryAt = holdingSince
                         // apply_hfp: tell the ESP32 relay projection is up so it releases HFP and stops
@@ -3569,6 +4115,7 @@ class NativeAaHandshakeManager(
                     }
                     is WppAction.Fail -> {
                         AppLog.w("NativeAA: Handshake failed — ${action.reason}.")
+                        joinScreenWake.end(link, "the handshake failed")
                         if (action.joinRefused) ifOwner(link) { countJoinRefusal() }
                         // Measured against a current Gearhead: it joins with a WifiNetworkSpecifier,
                         // which matches SSID *and* BSSID under a full ff:ff:ff:ff:ff:ff mask, and
@@ -3600,6 +4147,7 @@ class NativeAaHandshakeManager(
                     // Stamped after the actions, so the 1 s pause before Type 3 is not charged to
                     // the settling window it opens.
                     stageEnteredAt = SystemClock.elapsedRealtime()
+                    joinedClosedAfterMs = null
                     AppLog.d("NativeAA: Handshake stage $before -> ${session.stage}")
                 }
             }
@@ -3674,22 +4222,46 @@ class NativeAaHandshakeManager(
                 // rejoins the kept network on its own reaches 5288 mid-exchange, and Type 3 on
                 // top of that makes it re-associate and drop the session it just made.
                 // WppTcpServer asks the same per tick; Connecting is still the handoff only.
-                val handoffLanding = session.stage == WppStage.SETTLING &&
+                if (session.stage == WppStage.JOINED && readerClosed && joinedClosedAfterMs == null &&
+                    NativeHandoffPolicy.fastWakesLeft(joinsFor(link.peerAddress))
+                ) {
+                    joinedClosedAfterMs = SystemClock.elapsedRealtime() - stageEnteredAt
+                    AppLog.i("NativeAA: the phone closed the Bluetooth channel after it reported the join; waiting ${NativeHandoffPolicy.CHANNEL_CLOSED_GRACE_MS / 1000}s for its session.")
+                }
+                val handoffLanding = session.awaitsSession &&
                     commManager.connectionState.value is CommManager.ConnectionState.Connecting
                 if (commManager.isConnected || handoffLanding) {
                     feed(WppEvent.TcpSessionUp)
                     return
                 }
-                if (session.stage == WppStage.SETTLING && sentUnderWithdrawals >= 0 &&
+                if (session.awaitsSession && sentUnderWithdrawals >= 0 &&
                     credentialStore.current.withdrawals != sentUnderWithdrawals
                 ) {
                     AppLog.w("NativeAA: the network the phone was sent was taken down while it was joining, so this handshake ends now and the phone is woken for the new one.")
+                    // On the hotspot a withdrawal is our access point going down, spared from the same
+                    // per-phone budget as a join. A Wi-Fi Direct group recreated with nobody in it says nothing of the phone.
+                    val withdrawnBefore = joinsFor(link.peerAddress)
+                    if (transport == NativeStrategy.HOTSPOT && NativeHandoffPolicy.fastWakesLeft(withdrawnBefore)) {
+                        phoneOnOurNetwork = true
+                        ifOwner(link) { joinsWithoutSession[link.peerAddress.orEmpty().uppercase()] = withdrawnBefore + 1 }
+                    }
                     feed(WppEvent.NetworkWithdrawn)
                     return
                 }
-                val limit = session.currentStageTimeoutMs() ?: return
+                val limit = if (session.stage == WppStage.JOINED) {
+                    NativeHandoffPolicy.joinedWaitMs(joinsFor(link.peerAddress), joinedClosedAfterMs)
+                } else {
+                    session.currentStageTimeoutMs() ?: return
+                }
                 if (SystemClock.elapsedRealtime() - stageEnteredAt < limit) return
-                if (session.stage == WppStage.SETTLING) {
+                if (session.stage == WppStage.JOINED) {
+                    // Wake the phone again at once: its own retry needs the hands-free link Type 3 closed.
+                    val joinsBefore = joinsFor(link.peerAddress)
+                    ifOwner(link) { joinsWithoutSession[link.peerAddress.orEmpty().uppercase()] = joinsBefore + 1 }
+                    AppLog.w(NativeHandoffPolicy.joinedTimeoutLine(joinsBefore, joinsFor(link.peerAddress), joinedClosedAfterMs))
+                    if (NativeHandoffPolicy.fastWakesLeft(joinsBefore)) phoneOnOurNetwork = true
+                    feed(WppEvent.SettleTimeout)
+                } else if (session.stage == WppStage.SETTLING) {
                     // The handoff never completed, so there is no session for a reconnect to
                     // collide with — the reconnect storm closeAaListeners() guards against can't
                     // happen here. Leave the listener up so the phone's own retry can be accepted
@@ -3815,16 +4387,19 @@ class NativeAaHandshakeManager(
             if (!NativeCredentialsPolicy.isUsablePassphrase(credPsk) &&
                 NativeCredentialsPolicy.onEmptyPassphrase(transport) == UnusablePassphraseAction.ABORT
             ) {
+                val localHotspot = launcher.hotspotSource == LocalHotspotPolicy.Source.LOCAL_ONLY
                 AppLog.e(
                     "NativeAA: these credentials for '$credSsid' carry no passphrase, and the phone " +
                         "refuses an open network. Not sending them. " +
-                        if (transport == NativeTransport.HOTSPOT)
+                        if (transport == NativeTransport.HOTSPOT && localHotspot)
+                            "Turn on 'Use the system hotspot' under Wireless connection."
+                        else if (transport == NativeTransport.HOTSPOT)
                             "Set 'Hotspot password (manual)' as well as the name under Wireless connection."
                         else
                             "The group came up without one, which is a fault in this unit's WiFi Direct stack."
                 )
-                if (transport == NativeTransport.HOTSPOT) {
-                    ConnectionIssues.raise(context, ConnectionIssue.HOTSPOT_CONFIG_UNREADABLE)
+                NativeCredentialsPolicy.recordForEmptyPassphrase(transport, localHotspot)?.let {
+                    ConnectionIssues.raise(context, it)
                 }
                 abortedLocally = true
                 return@withContext
@@ -3941,6 +4516,13 @@ class NativeAaHandshakeManager(
                 activeHandshakeJob = null
                 handshakeStartedAt = 0L
                 handoffSettlingSince = 0L
+                // Held through Connecting: SSL comes after the link closes on the held-channel path.
+                val sessionUp = commManager.isConnected ||
+                    commManager.connectionState.value is CommManager.ConnectionState.Connecting
+                if (WakePlanPolicy.failedBeforeSession(phoneAwaitingSession, link.peerAddress, abortedLocally, sessionUp, phoneOnOurNetwork)) {
+                    WakeBackoffs.noteUnanswered(link.peerAddress!!, SystemClock.elapsedRealtime())
+                }
+                if (!sessionUp) phoneAwaitingSession = null
                 // [BUG_FIX] Every silent ending counts, not just the timeout that used to
                 // increment inline: a socket error, a swallowed write and a cancellation are one
                 // failure from the outside, and each strands an unreclaimable IO thread.
@@ -3971,6 +4553,8 @@ class NativeAaHandshakeManager(
             inbound.close()
             closePhoneLink(link, ours = BtAutoDisconnectPolicy.closeIsOurs(peerClosed = phoneClosedChannel))
             ConnectionArbiter.release(arbiterClaim, sessionFormed = commManager.isConnected)
+            // Whatever ended this exchange, its join is over. A no-op if a successor holds it.
+            joinScreenWake.end(link, "the Bluetooth handshake link closed")
             AppLog.i("NativeAA: BT Handshake link closed.")
         }
     }
@@ -4271,6 +4855,18 @@ class NativeAaHandshakeManager(
     data class ProtobufMessage(val type: Int, val payload: ByteArray)
 
     /**
+     * SSL is done: the phone that held the handshake now has a wireless session, so it is learned.
+     * Called from both the HandshakeComplete and TransportStarted branches; the second finds nothing.
+     */
+    fun onSessionSecured() {
+        val mac = WakePlanPolicy.phoneToLearn(phoneAwaitingSession, commManager.isWirelessSession) ?: return
+        phoneAwaitingSession = null
+        WakeBackoffs.clear(mac)
+        settings.nativeLearnedPhones = WakePlanPolicy.movedToFront(settings.nativeLearnedPhones, mac)
+        AppLog.i("NativeAA: learned ${deviceLabel(mac)}: it formed a session.")
+    }
+
+    /**
      * A session is up, so the wake-up loop has nothing left to do.
      *
      * The loop already refuses to poke once a session exists, but it only asks at the top of each
@@ -4287,6 +4883,8 @@ class NativeAaHandshakeManager(
         clearChosenDriver()
         clearDriverSwitch()
         clearGateRefusals(logSummary = true)
+        clearListHold()
+        planRefusals.clear()
         // The phone is on the network, which is the only thing that retires the stale-group count.
         pokesSinceLastAccept = 0
         escalationSpentLoggedFor = null
@@ -4304,6 +4902,9 @@ class NativeAaHandshakeManager(
         notStartedReason = "the wireless mode was stopped"
         measuringDaemon = false
         measureGeneration++
+        enablingAndroidBluetooth = false
+        bluetoothStartupJob?.cancel()
+        bluetoothStartupJob = null
         wakeAwaitingModule = false
         standingInForHfp = false
         aaReopenJob?.cancel()
@@ -4313,6 +4914,7 @@ class NativeAaHandshakeManager(
         unregisterBtStateReceiver()
         resetSelectionState()
         manualPokeInFlight = false
+        phoneAwaitingSession = null
         ownSocketCloseAt.clear()
         // Closing the carrier's channel is what unblocks a pump or a reader parked in a socket read;
         // cancelling the scope alone cannot, since that read has no suspension point. Nulled as well
@@ -4355,11 +4957,17 @@ class NativeAaHandshakeManager(
         // leaving it set makes the phone coming back do nothing at all.
         pokeAttemptInFlight = false
         pokeConnectingTo = null
+        // The dead-link streak is evidence about one arming's pokes, and this stop ends it. Left
+        // set, the next arming would spend its one cycle on a streak it never earned.
+        deadLinkFailures.clear()
+        deadLinkSince.clear()
+        deadLinkBlockedLoggedFor = null
         // Cancel before dropping the reference, for the same reason a supersede does: the socket
         // this manager just closed does not necessarily end the coroutine reading from it.
         activeHandshakeJob?.cancel()
         activeHandshakeJob = null
         activeHandshakeLink = null
+        joinScreenWake.end(null, "the handshake servers stopped")
         // Only the per-attempt count resets: everAcceptedAaConnection is deliberately kept, so a
         // unit that has connected before is not warned just because the manager was re-armed.
         pokesSinceLastAccept = 0

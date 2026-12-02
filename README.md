@@ -93,13 +93,57 @@ The [Automation guide](https://github.com/andreknieriem/open-headunit/wiki/Autom
 - **Google Maps in Portrait Mode:** Touch interactions (searching, scrolling) within Google Maps may not work as expected when using Portrait Mode on some devices. **Fix:** Try reducing the **Pixel density (DPI)** setting to **below 200** (e.g., 190) in the app settings. This often restores full functionality.
 - **Wireless Connection Drops:** If the connection drops frequently, disable **"WiFi Assistant"** or **"Switch between networks"** in your phone's WiFi settings to prevent it from killing the connection due to "no internet." Check battery saving options.
 - **Self-mode on Android 10 (Q) and below:** Google has disabled the automatic wireless projection startup for Android 10 and below in Android Auto versions 16.4 and higher. While Self-mode still works on newer Android versions, it is normally impossible to trigger projection on Android 10 and below directly with recent Google app updates. **Workaround:** You can still use Self-mode on these devices by starting the built-in Android Auto Headunit Server and connecting via Wi-Fi mode (loopback). See the [Troubleshooting Guide](https://github.com/andreknieriem/open-headunit/wiki/Troubleshooting#self-mode-on-android-10-q-and-below) for step-by-step instructions.
+- **Reconnect does nothing until Bluetooth is restarted (Native Mode, Android 12 and older):** After a session ends, the hands-free link to the phone can go dead — the phone stops answering wake pokes, and only toggling Bluetooth on the phone or the unit (or restarting the app) recovers it. Open Headunit now notices the repeated failures and cycles **this unit's own** Bluetooth radio once per attempt, because Android Auto only starts wireless when it sees a Bluetooth connection change. That lever does not exist from Android 13 on, where `BluetoothAdapter.disable()` is a no-op — there the phone has to raise the connection itself. **Fix:** make sure the phone's Bluetooth is on, then open **Settings → Wireless Connection → Re-measure the Bluetooth wake** to clear a stored result that may be holding the cycle back.
 - **WiFi Direct takes a long time to connect:** One user traced this to Google Assistant in Android Auto. With Gemini on newer Android Auto versions it runs smoothly again. We do not know why.
 - **Stuck on "Android Auto is starting":** Check your video codec in the settings, and set it to H.264 if your device does not support H.265. Some devices have a broken H.265 decoder, which leaves the app stuck on this message.
 
 ## Planned
 - more customization options for the UI and the app itself
+- Carplay Integration
 
 ## Changelog
+### 4.1.0
+- USB: probe an idle USB link with a GAL control ping before showing "Connection lost" during paused full-screen media (#1372), thanks to @emotionbug
+- Device-specific: add Lynk & Co (09) Wi-Fi fix to bypass TBOX IPCP routing and enable internal Wi-Fi, thanks to @evgley
+- USB: follow device re-enumeration during retries and abort `openDevice()` immediately if the device detached, fixing AAWireless Gen1 reconnect loops (#1299)
+- Second screen: offer Android Auto a second display and send its picture to an Android display, the network, a USB adapter, or an RTP receiver, thanks to @o-jcardenass and @andreanicoletto
+- Locked unit: add opt-in two-finger media gestures (next/previous/play-pause) and two-finger swipe to toggle between Night overlay and map, thanks to @DukeShank
+- Settings: move GAL compatibility mode to General and clarify its help text, thanks to @o-jcardenass
+- Update check: read the release version from the APK filename instead of the tag name, thanks to @o-jcardenass
+- Video: show late map frames immediately instead of dropping them when wireless transfer exhausts the GAL pacing window, thanks to @o-jcardenass
+- Video: show the newest decoded picture even when video falls behind audio. Under load, the bundled FFmpeg decoder stops pacing before its input queue fills and makes room for recovery frames without discarding queued codec configuration.
+- Connection: ignore USB version replies that started before the opening request and reject replies completed after the negotiation deadline.
+- Fix legacy Android Auto Wi-Fi Direct bring-up, thanks to @luansagan-cell
+- Fix(usb): match AAWireless adapters idling as 18D1:4EE1, thanks to @PashaKagan
+- Allow embedding the projection activity, thanks to @codepdbh
+- Feat: Send volume buttons to the phone, and add speed-dependent volume, thanks to @Megalodon-sharky
+- Feat(usb): add wireless dongle display option for home screen
+- Enable selected Bluetooth adapter before Native AA startup, thanks to @KingHavok
+- Add "Show over lock screen": map and directions while locked, no input to the phone, thanks to @DukeShank
+- Feat(home): move All Apps button to sidebar in launcher mode
+- Display: reconnect in the remembered shape, and redraw instead of stretching when the screen turns, thanks to @tamer1an
+- Feat(wifi): Headunit Server asks which network the phone and the unit share. On the phone's hotspot the search waits for the unit to join it, Connect over WiFi scans for the hotspot first, and the main card shows the WiFi network, band and signal; an optional automatic scan helps a slow unit join. The main button becomes a pill led by an icon
+- Feat(wifi): implement staged wireless connection recovery
+- NativeAA: cycle the unit's radio when pokes at a dead link keep failing, and make the dead-link cycle reachable without falsely locking out absent links, thanks to @benzntech
+- Home: fix Android 4.x crash when drawing the WiFi status line, thanks to @o-jcardenass
+- Hotspot: tie access point restart proof to its BSSID and detect AP interfaces before the first station joins, thanks to @andreanicoletto
+- Night overlay: give the next turn more room while navigation is active, and add optional "Night overlay while locked" mode, thanks to @DukeShank
+- GAL: add support for multiple protocol versions (1.6, 5.0, 5.1, 6.0, 6.1), thanks to @emotionbug
+- FYT: keep the head unit's Bluetooth call bar off the projection, thanks to @o-jcardenass
+- Display: pick the Android Auto layout first, then a text size, and send a density that keeps that layout, thanks to @o-jcardenass
+- Native AA: rejoin with the screen off, and recover when the phone refuses the hands-free link, thanks to @tamer1an
+- UI: keep fullscreen active on Android < 11 so volume overlays no longer pull down the status bar (#1257)
+- UI: only show the "Do you see the Android Auto screen?" banner after renderer changes/fallbacks and auto-dismiss it after 10 seconds (#1324)
+- UI: allow setting a custom system bar color with an RGB picker and automatic icon contrast, thanks to @V-Ad
+- UI: add "Hide the Exit Button" setting to hide Android Auto's return-to-car arrow (`NATIVE_UI_AFFORDANCE`) on GAL 5.0+ (#1364)
+- Video: retire hardware and bundled FFmpeg decoders asynchronously after their workers finish, preventing teardown races and stale-frame replay during stop or surface changes, thanks to @emotionbug
+- Native AA: start a local-only hotspot on Android 8 and later, with a setting to keep the system hotspot, thanks to @o-jcardenass
+- Native AA: one ordered Phones list decides which phone wakes and connects, thanks to @o-jcardenass
+- Logging: keep an in-app ring buffer of recent OPENHU log lines and append it to exported logs so noisy system logcat buffers no longer lose them
+- UI: use a dark default splash screen background on older Android versions without system dark mode (#808)
+- Navigation: opt-in "Share navigation with apps" setting (GitHub flavor only) to send turn-by-turn broadcasts to user-selected apps, thanks to @Oleg-rit
+- Keys: unified key & volume routing, new "Do nothing" keymap action, media-session key learning, declared AA keycodes, double-send fix on car keys, and steering-wheel key support for Roadrover, Dynavin, Dongfeng, Topway, Ola S1, and QF K706 units, thanks to @o-jcardenass
+
 ### 4.0.0
 - New Homescreen, favorites under the card on 16:9 units, and drawer tabs for shortcuts, thanks to @andrecuellar
 - Home: a separate switch for the widgets, and a panel opacity slider
