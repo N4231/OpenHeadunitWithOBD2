@@ -426,17 +426,13 @@ internal class AapControlSensor(
 
                 speedJob?.cancel()
                 speedJob = sensorScope.launch {
-                    try {
-                        Elm327Service.currentVehicleSpeed.collect { speed ->
-                            if (!aapTransport.isAlive) {
-                                this@launch.cancel()
-                                return@collect
-                            }
-                            aapTransport.send(com.andrerinas.openheadunit.aap.protocol.messages.SpeedEvent(speed))
-                            aapTransport.send(com.andrerinas.openheadunit.aap.protocol.messages.DeadReckoningEvent(speed))
+                    Elm327Service.currentVehicleSpeed.collect { speed ->
+                        if (!aapTransport.isAlive) {
+                            this@launch.cancel()
+                            return@collect
                         }
-                    } finally {
-                        context.stopService(Intent(context, Elm327Service::class.java))
+                        aapTransport.send(com.andrerinas.openheadunit.aap.protocol.messages.SpeedEvent(speed))
+                        aapTransport.send(com.andrerinas.openheadunit.aap.protocol.messages.DeadReckoningEvent(speed))
                     }
                 }
             }
