@@ -1304,7 +1304,6 @@ class SettingsFragment : Fragment() {
                         updateSettingsList()
                     }
                 )
->>>>>>> v.4.2.0
             }
         ))
 
