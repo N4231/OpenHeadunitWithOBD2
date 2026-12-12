@@ -53,7 +53,8 @@ object SecondScreenHub {
 
     private fun availability(context: Context, settings: Settings, output: Output) = when (output) {
         Output.ANDROID_DISPLAY -> SecondScreenOutputPolicy.Availability(androidDisplay = androidDisplayTarget(context, settings))
-        Output.NETWORK -> SecondScreenOutputPolicy.Availability(network = SecondScreenOutputPolicy.networkTarget(settings.auxNetworkSize))
+        Output.NETWORK -> SecondScreenOutputPolicy.Availability(network = SecondScreenOutputPolicy.networkPictureTarget(
+            settings.auxNetworkSize, settings.auxNetworkPictureWidth, settings.auxNetworkPictureHeight))
         Output.MS912X -> SecondScreenOutputPolicy.Availability(ms912x = ms912xTarget(context, settings))
         Output.USB_DISPLAY -> SecondScreenOutputPolicy.Availability(usbDisplay = usbDisplayTarget(context, settings))
         Output.RTP_PUSH -> SecondScreenOutputPolicy.Availability(rtpPush = SecondScreenOutputPolicy.rtpPushTarget(
@@ -115,7 +116,7 @@ object SecondScreenHub {
             Output.RTP_PUSH -> {
                 val octets = RtpDestinationPolicy.parse(settings.auxRtpDestination) ?: return null
                 RtpStreamOutput(UdpRtpSocket(context, octets, settings.auxRtpPort), System::nanoTime, java.util.Random(),
-                    settings.auxRtpRefreshSeconds * 1000L,
+                    settings.auxRtpRefreshMs,
                     probe = AndroidRtpSenderProbe(context, octets, settings.auxRtpPort),
                     onStreamParameters = { if (it != settings.auxRtpStreamParameters) settings.auxRtpStreamParameters = it })
             }

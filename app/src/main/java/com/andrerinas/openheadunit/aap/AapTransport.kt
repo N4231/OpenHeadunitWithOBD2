@@ -56,10 +56,11 @@ import com.andrerinas.openheadunit.utils.Utils
  * Core AAP message pump.
  *
  * Owns three [HandlerThread]s:
- * - **Send** (`AapTransport:Handler::Send`) — encrypts and delivers outbound messages.
- * - **Poll** (`AapTransport:Handler::Poll`) — reads, decrypts, and dispatches inbound messages.
- * - **Video** (`AapTransport:Handler::Video`) — assembles and decodes the picture, so the
+ * - **Send** (`Aap::Send`) — encrypts and delivers outbound messages.
+ * - **Poll** (`Aap::Poll`) — reads, decrypts, and dispatches inbound messages.
+ * - **Video** (`Aap::Video`) — assembles and decodes the picture, so the
  *   decoder's own backpressure park cannot hold the socket shut on every other channel.
+ * A second-screen session adds a fourth, **Video aux** (`Aap::VideoAux`), for its stream.
  *
  * Lifecycle: [startHandshake] → [startReading] → message loop → [stop]/[quit].
  *
@@ -433,6 +434,9 @@ class AapTransport(
      * [InboundRateMonitor].
      */
     private val inboundRateMonitor = InboundRateMonitor()
+
+    internal val inboundTotals: InboundRateMonitor.Totals get() = inboundRateMonitor.totals
+    internal val inboundWindowEdge: InboundRateMonitor.Totals? get() = inboundRateMonitor.windowEdge
 
     /** Which Bluetooth profiles share the radio, printed beside each quiet window. */
     private val bluetoothLinkMonitor = BluetoothLinkMonitor(context)
@@ -853,7 +857,11 @@ class AapTransport(
                 "useHeadUnitMicrophone=${settings.useHeadUnitMicrophone}, " +
                 "available=${micRecorder.isAvailable})")
         }
-        aapAudio = AapAudio(audioDecoder, audioManager, settings)
+        // Asked lazily: the session is still connecting here, so the endpoint that decides
+        // isLoopbackSession is not readable yet.
+        aapAudio = AapAudio(audioDecoder, audioManager, settings) {
+            App.provide(context).commManager.isLoopbackSession
+        }
         // A corrupt access unit is the one fault the phone cannot heal for us inside a GOP, and
         // hasRenderedThisSession is the gate that keeps this clear of the warm-up window
         // [WarmRelaunchKeyframePolicy] owns - the same gate VideoDecoder.notifyFrameDropped uses.
@@ -864,7 +872,7 @@ class AapTransport(
             )
         }
         aapAudio.bindPresentationController(presentationController)
-        videoLane = VideoLane(Channel.ID_VID, aapVideo, "AapTransport:Handler::Video", ::currentMediaSession, ::sendMediaAck)
+        videoLane = VideoLane(Channel.ID_VID, aapVideo, AapThreadNames.VIDEO, ::currentMediaSession, ::sendMediaAck)
 
         // A rebuilt codec resumes on a P-frame and can render nothing until an IDR arrives, which
         // the phone sends on its own ~69s cadence and which nothing in AAP can request. So this is
@@ -1165,7 +1173,7 @@ class AapTransport(
         // Opened here because only this session's service discovery says which output to open.
         // Only the RTP push's own timed ask may cycle faster than the 5 s floor.
         val askFloorMs = if (output == SecondScreenOutputPolicy.Output.RTP_PUSH) {
-            SecondaryVideoFocusPolicy.refreshCycleMinIntervalMs(settings.auxRtpRefreshSeconds * 1000L)
+            SecondaryVideoFocusPolicy.refreshCycleMinIntervalMs(settings.auxRtpRefreshMs)
         } else SecondaryVideoFocusPolicy.AUX_CYCLE_MIN_INTERVAL_MS
         SecondScreenHub.open(context, settings) { requestAuxKeyframe("the second screen asked for one", askFloorMs) }
         // Recovery cycles focus on this channel alone, so the main picture never pays for it.
@@ -1187,7 +1195,7 @@ class AapTransport(
         // The aux sink is announced as H.264 only, so the main picture's codec does not apply.
         auxAnnouncedCodec?.let(video::recordAnnouncedCodec)
         val lane = VideoLane(
-            Channel.ID_VID2, video, "AapTransport:Handler::VideoAux", ::currentMediaSession, ::sendMediaAck,
+            Channel.ID_VID2, video, AapThreadNames.VIDEO_AUX, ::currentMediaSession, ::sendMediaAck,
         )
         val opened = synchronized(lifecycleLock) {
             // quit snapshots the workers under this lock, so a lane started here is always joined.
@@ -1244,12 +1252,12 @@ class AapTransport(
 
                 videoLane.start()
 
-                sendThread = HandlerThread("AapTransport:Handler::Send", Process.THREAD_PRIORITY_AUDIO)
+                sendThread = HandlerThread(AapThreadNames.SEND, Process.THREAD_PRIORITY_AUDIO)
                 sendThread!!.start()
                 sendHandler = Handler(sendThread!!.looper, sendHandlerCallback)
                 sendHandler?.post { LegacyOptimizer.setHighPriority() }
 
-                pollThread = HandlerThread("AapTransport:Handler::Poll", Process.THREAD_PRIORITY_AUDIO)
+                pollThread = HandlerThread(AapThreadNames.POLL, Process.THREAD_PRIORITY_AUDIO)
                 pollThread!!.start()
                 pollHandler = Handler(pollThread!!.looper, pollHandlerCallback)
                 pollHandler?.post { LegacyOptimizer.setHighPriority() }
@@ -1737,6 +1745,8 @@ class AapTransport(
             return handler.sendMessage(msg)
         }
     }
+
+    internal fun videoDecoderHasSurface(): Boolean = videoDecoder.hasSurface()
 
     internal fun gainVideoFocus() {
         context.sendBroadcast(ProjectionActivityRequest())

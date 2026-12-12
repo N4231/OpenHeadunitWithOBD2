@@ -367,6 +367,10 @@ class NativeAaHandshakeManager(
     @Volatile
     var userConfiguringProvider: () -> Boolean = { false }
 
+    /** Told the phone's address when the credentials are handed over, so a later session can name its phone. */
+    @Volatile
+    var handoffPeerListener: ((String) -> Unit)? = null
+
     // Said once per run of deferred passes, so a long stay in settings is one line rather than one
     // every fifteen seconds.
     @Volatile private var pokeDeferralLogged = false
@@ -2854,6 +2858,13 @@ class NativeAaHandshakeManager(
                     }
                     PokeReadinessPolicy.Step.POKE -> {}
                 }
+                if (settings.nativeDriverSelectionMode == NativeDriverSelectionPolicy.Mode.ALWAYS &&
+                    pendingSelectionTargetMac == null
+                ) {
+                    AppLog.i("NativeAA: Driver selection is ALWAYS — waiting for explicit user pick instead of auto-poking.")
+                    ConnectionStageTracker.retreat(ConnectionStage.WAKING_PHONE, ConnectionStage.WAITING_FOR_PHONE)
+                    break
+                }
                 // Asked of the screen, never of the settings, and on every pass rather than once on
                 // entry: deferring on shouldShowSelector() stranded a unit nobody was in front of,
                 // and deciding it on entry made the deadline wait for the next credential delivery,
@@ -2933,7 +2944,22 @@ class NativeAaHandshakeManager(
                 // Only these phones can leave the refusing pick out; a pick the driver named keeps its slow asks.
                 val unplannedPick = HandsFreeRefusalPolicy.unplannedAsk(refusingPick.reference, plannedDevices.map { it.address })
                     ?.let { mac -> try { adapter.getRemoteDevice(mac) } catch (_: Exception) { null } }
-                val devicesToPoke = plannedDevices + listOfNotNull(unplannedPick)
+                val carPlayEnabled = settings.showsCarPlay() &&
+                    com.andrerinas.openheadunit.connection.carplaynative.CarPlayNativeWiring.enabled(context)
+                val knownCarPlayMacs = if (carPlayEnabled) {
+                    com.andrerinas.openheadunit.connection.carplaynative.wireless.CarPlayWirelessManager.knownPhoneMacs(context)
+                } else emptySet()
+                val devicesToPoke = (plannedDevices + listOfNotNull(unplannedPick)).filterNot { dev ->
+                    carPlayEnabled && DriverPlatformPolicy.detectPlatform(
+                        mac = dev.address,
+                        name = runCatching { dev.name }.getOrNull(),
+                        uuids = runCatching { dev.uuids?.map { it.uuid.toString() } }.getOrNull(),
+                        knownCarPlayMacs = knownCarPlayMacs,
+                        provenAaMacs = settings.nativeProvenPhones,
+                        carPlayEnabled = true,
+                        androidAutoEnabled = settings.showsAndroidAuto(),
+                    ) == DriverPlatformPolicy.Platform.CARPLAY
+                }
                 if (candidates.offered.isEmpty()) {
                     AppLog.w(
                         "NativeAA: no paired device advertises the Audio Gateway record, so nothing " +
@@ -4041,6 +4067,7 @@ class NativeAaHandshakeManager(
                         if (remoteMac.isNotEmpty()) {
                             if (moduleCarrier != null) settings.lastExternalModulePhoneMac = remoteMac
                             else settings.lastConnectedNativeMac = remoteMac
+                            ifOwner(link) { handoffPeerListener?.invoke(remoteMac) }
                         }
                         ifOwner(link) {
                             // The exchange is done; the phone's work is not — it still has to
@@ -4157,11 +4184,9 @@ class NativeAaHandshakeManager(
                 if (readerClosed) {
                     delay(budgetMs)
                 } else {
-                    // Polled with tryReceive() rather than awaited with a timeout around
-                    // receive(): cancelling a suspended receive can consume the element it was
-                    // about to hand over, and losing the phone's Type 2 that way would stall the
-                    // handshake until its stage deadline for no visible reason. tryReceive()
-                    // cannot lose anything; 25 ms of latency costs nothing here.
+                    // tryReceive(), not receive() under a timeout: cancelling a suspended receive
+                    // can consume the phone's Type 2 and stall the handshake to its deadline.
+                    // The step comes from the session: 25 ms in the exchange, one tick when held.
                     val deadline = SystemClock.elapsedRealtime() + budgetMs
                     var msg: ProtobufMessage? = null
                     while (true) {
@@ -4177,7 +4202,7 @@ class NativeAaHandshakeManager(
                             break
                         }
                         if (SystemClock.elapsedRealtime() >= deadline) break
-                        delay(25)
+                        delay(session.pollStepMs())
                     }
                     if (msg != null) {
                         AppLog.i("NativeAA: [RX] Received Type ${msg.type} (Payload size: ${msg.payload.size})")
@@ -4689,10 +4714,19 @@ class NativeAaHandshakeManager(
         alreadyAdvertised: NativeNetworkCredentials?,
     ): NativeNetworkCredentials? {
         val snapshot = credentials
+        // Resolved once: the endpoint below and the channel list further down describe the same
+        // group, and an endpoint is only advertised for a channel the phone can match.
+        val sessionChannel = WppSessionChannelPolicy.resolve(
+            groupFrequencyMhz = WifiBandCapability.sessionFrequencyMhz(),
+            stationFrequencyMhz = WifiBandCapability.stationFrequencyMhz(context),
+            associated = WifiBandCapability.stationAssociated(context),
+        )
         val decision = WppEndpointPolicy.decide(
             transport,
             wppTcpServer?.listeningPort,
             snapshot?.identity ?: GroupIdentityStability.UNPROVEN,
+            sessionChannel,
+            settings.wppRefusedChannelMhz,
         )
         // A repeat after the network changed: the phone may already hold the first endpoint, so
         // this one must not quietly become the exchange's new baseline. The check before Type 1
@@ -4716,8 +4750,18 @@ class NativeAaHandshakeManager(
             else -> null
         }
         val channelType = WppChannelTypePolicy.forHeadUnit(WifiBandCapability.supports5Ghz(context))
-        val channels = WppChannelListPolicy.forGroup(WifiBandCapability.sessionFrequencyMhz())
-        AppLog.i("NativeAA: [TX] version request channel type=$channelType channels=$channels")
+        // The endpoint gate above still sees Unavailable and withholds WPP. For the Bluetooth
+        // handoff, this 2.4-GHz-only unit can truthfully advertise its supported capability list
+        // even though the legacy API cannot report the current group's one channel. Keep this list
+        // separate from endpoint policy: it is not a claim about the group frequency.
+        val channels = WppBluetoothCapabilityPolicy.channelsFor(
+            sessionChannel,
+            WifiBandCapability.supports5Ghz(context),
+        )
+        AppLog.i(
+            "NativeAA: [TX] version request channel type=$channelType channels=$channels" +
+                if (channelType == null || channels.isEmpty()) " ($sessionChannel)" else ""
+        )
         val request = WppMessages.versionRequest(carInfo(), endpoint, channelType, channels)
         sendProtobuf(output, request.toByteArray(), WppMessageType.VERSION_REQUEST)
         return snapshot.takeIf { endpoint != null }

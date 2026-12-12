@@ -133,10 +133,9 @@ class VideoDecoder(
         // indistinguishable in the log from one that is running perfectly.
         private const val SYNC_STALL_SUPPRESSED_LOG_INTERVAL_MS = 10000L
 
-        // Widest buffer alignment any decoder pads a picture dimension out to. Used to sanity
-        // check a reported crop rectangle against the buffer geometry: a real crop is at most
-        // this far below the buffer, so anything further off is not describing this stream.
+        // Ordinary alignment padding. TI Ducati also reserves large reference-image borders.
         private const val MAX_ALIGNMENT_PADDING = 64
+        private const val TI_DUCATI_DECODER = "OMX.TI.DUCATI1.VIDEO.DECODER"
 
         // Bounds on a picture size read out of a parameter set. Android Auto projects between
         // 800x480 and 3840x2160; these are wide enough to accept anything a head unit could
@@ -814,8 +813,17 @@ class VideoDecoder(
         val cropTop = key("crop-top")
         val cropBottom = key("crop-bottom")
 
-        val cropWidth = if (cropLeft != null && cropRight != null) cropRight - cropLeft + 1 else 0
-        val cropHeight = if (cropTop != null && cropBottom != null) cropBottom - cropTop + 1 else 0
+        fun extent(start: Int?, end: Int?, limit: Int): Int =
+            if (start != null && end != null && start >= 0 && end >= start && end < limit) end - start + 1 else 0
+        val cropWidth = extent(cropLeft, cropRight, bufferWidth)
+        val cropHeight = extent(cropTop, cropBottom, bufferHeight)
+        val fullCrop = cropLeft != null && cropRight != null && cropTop != null && cropBottom != null
+        if (fullCrop && (cropWidth <= 1 || cropHeight <= 1)) return bufferWidth to bufferHeight
+        // On CQ1301 Ducati reports 896x576 for an 800x480 picture at (32,24). Its complete
+        // output crop describes the current picture, including after a resolution change.
+        if (currentCodecName.equals(TI_DUCATI_DECODER, ignoreCase = true) && formatWidth != null && formatHeight != null &&
+            cropWidth in MIN_PLAUSIBLE_DIMENSION..MAX_PLAUSIBLE_WIDTH &&
+            cropHeight in MIN_PLAUSIBLE_DIMENSION..MAX_PLAUSIBLE_HEIGHT) return cropWidth to cropHeight
 
         return croppedOr(cropWidth, bufferWidth) to croppedOr(cropHeight, bufferHeight)
     }
@@ -831,7 +839,7 @@ class VideoDecoder(
      * MediaCodec on the next restart.
      */
     private fun croppedOr(crop: Int, buffer: Int): Int =
-        if (buffer > 0 && crop in (buffer - MAX_ALIGNMENT_PADDING)..buffer) crop else buffer
+        if (crop > 0 && crop in (buffer - MAX_ALIGNMENT_PADDING)..buffer) crop else buffer
 
     /**
      * Handles dynamic video dimension changes during the session.
@@ -945,6 +953,9 @@ class VideoDecoder(
             resetConcealment()
         }
     }
+
+    /** True while a valid Surface is attached. */
+    fun hasSurface(): Boolean = mSurface?.isValid == true
 
     /**
      * True when [surface] is the surface this decoder currently renders to.
@@ -1902,45 +1913,6 @@ class VideoDecoder(
     private fun isParameterSet(kind: Int, hevc: Boolean): Boolean =
         if (hevc) kind in 32..34 else kind == 7 || kind == 8
 
-    /** Walks complete Annex-B access units without copying their NAL payloads. */
-    private inline fun forEachNal(buffer: ByteArray, offset: Int, size: Int, type: CodecType, callback: (Int, Int, Int) -> Unit) {
-        var currentPos = offset
-        val limit = offset + size
-
-        while (currentPos < limit - 3) {
-            var nalStart = -1
-            var startCodeLen = 0
-
-            for (i in currentPos until limit - 3) {
-                if (buffer[i].toInt() == 0 && buffer[i+1].toInt() == 0) {
-                    if (buffer[i+2].toInt() == 0 && buffer[i+3].toInt() == 1) {
-                        nalStart = i; startCodeLen = 4; break
-                    } else if (buffer[i+2].toInt() == 1) {
-                        nalStart = i; startCodeLen = 3; break
-                    }
-                }
-            }
-
-            if (nalStart != -1) {
-                var nalEnd = limit
-                for (j in (nalStart + startCodeLen) until limit - 3) {
-                    if (buffer[j].toInt() == 0 && buffer[j+1].toInt() == 0 &&
-                        (buffer[j+2].toInt() == 1 || (buffer[j+2].toInt() == 0 && buffer[j+3].toInt() == 1))) {
-                        nalEnd = j; break
-                    }
-                }
-
-                val header = nalStart + startCodeLen
-                if (header < nalEnd) {
-                    val first = buffer[header].toInt() and 0xFF
-                    val kind = if (type == CodecType.H265) (first and 0x7E) shr 1 else first and 0x1F
-                    callback(header, nalEnd - header, kind)
-                }
-                currentPos = nalEnd
-            } else break
-        }
-    }
-
 
     /**
      * Reads this session's sequence parameter set: picture size for the codec, and the buffering
@@ -2029,7 +2001,7 @@ class VideoDecoder(
         val hevc = type == CodecType.H265
         val retiring = pendingRetirements != 0
         var hasPicture = false
-        forEachNal(buffer, offset, size, type) { header, length, kind ->
+        ParameterSetScanner.forEachNal(buffer, offset, size, hevc) { header, length, kind ->
             if (!isParameterSet(kind, hevc)) {
                 // Only the retirement path needs VCL evidence, not the bounded codec-flag guess.
                 if (retiring &&
@@ -2331,13 +2303,13 @@ class VideoDecoder(
      *
      * Diagnostic only - see [ParameterSetTracker] for why nothing here writes to the stored CSD or
      * the configured size. Runs only on units the config scanner says carry parameter sets, which is
-     * keyframes and config messages; [forEachNal] never copies their picture payload.
+     * keyframes and config messages; [ParameterSetScanner.forEachNal] never copies their picture payload.
      */
     private fun trackParameterSets(data: ByteArray, offset: Int, size: Int, events: OutputEvents) {
         val hevc = currentCodecType == CodecType.H265
         var spsOffset = -1
         var spsLength = 0
-        forEachNal(data, offset, size, currentCodecType) { header, length, nalKind ->
+        ParameterSetScanner.forEachNal(data, offset, size, hevc) { header, length, nalKind ->
             if (!isParameterSet(nalKind, hevc)) return@forEachNal
             val kind = when (nalKind) {
                 32 -> ParameterSetTracker.Kind.VPS
