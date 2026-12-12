@@ -217,6 +217,11 @@ class Settings(private val context: Context) {
             prefs.edit().putInt("aa-exit-action", action.value).apply()
         }
 
+    /** Exit and the projection Stop end the service instead of only the session. Off by default. */
+    var exitStopsEverything: Boolean
+        get() = prefs.getBoolean("exit-stops-everything", false)
+        set(value) { prefs.edit().putBoolean("exit-stops-everything", value).apply() }
+
     enum class ExitAction(val value: Int) {
         OEM_LAUNCHER(0),
         APP_HOME(1),
@@ -229,9 +234,9 @@ class Settings(private val context: Context) {
     }
 
     // Forced scale for older devices (SurfaceView fix)
-    var forcedScale: Boolean
-        get() = prefs.getBoolean("forced_scale", false)
-        set(value) { prefs.edit().putBoolean("forced_scale", value).apply() }
+    // `forced_scale` was removed as a live setting (the normal SurfaceView layout path handles
+    // Android < 7 cleanly without it). The old preference key is still read once above when
+    // migrating legacy `stretch_to_fill` users into `video-fit-mode`.
 
     // HUD Mode (Horizontal flip for windshield reflection)
     var hudMirroring: Boolean
@@ -325,6 +330,16 @@ class Settings(private val context: Context) {
         }
 
     /**
+     * Keep this unit's own hands-free client off the phone during a session, so calls stay on the
+     * phone. Call sound then comes from the phone, not the car speakers.
+     */
+    var keepCallsOnPhone: Boolean
+        get() = prefs.getBoolean("keep-calls-on-phone", false)
+        set(value) {
+            prefs.edit().putBoolean("keep-calls-on-phone", value).apply()
+        }
+
+    /**
      * Show the projection over the lock screen. While the unit is locked nothing reaches the phone:
      * touches, keys and scroll are held back (see [com.andrerinas.openheadunit.input.LockedInputPolicy]),
      * so the map and directions can be read but nothing can be opened. Off by default.
@@ -367,6 +382,17 @@ class Settings(private val context: Context) {
             prefs.edit().putBoolean("locked-gestures", value).apply()
         }
 
+    /**
+     * Seconds without touch after which an unlocked projection locks the unit again; 0 is off.
+     * Needs "Show over lock screen" and the screen-off device admin grant; see
+     * [com.andrerinas.openheadunit.input.IdleRelockPolicy].
+     */
+    var relockIdleSeconds: Int
+        get() = prefs.getInt("relock-idle-seconds", 0)
+        set(value) {
+            prefs.edit().putInt("relock-idle-seconds", value).apply()
+        }
+
     var nightMode: NightMode
         get() {
             val value = prefs.getInt("night-mode", 0)
@@ -396,6 +422,42 @@ class Settings(private val context: Context) {
         get() = prefs.getBoolean("car-signal-invert", false)
         set(value) {
             prefs.edit().putBoolean("car-signal-invert", value).apply()
+        }
+
+    /** Which [ThemeSignalProfile] the "System theme signal" app theme reads: a preset id or custom. */
+    var themeSignalProfileId: String
+        get() = prefs.getString("theme-signal-profile", ThemeSignalProfile.BAIC_BJ30_ID) ?: ThemeSignalProfile.BAIC_BJ30_ID
+        set(value) { prefs.edit().putString("theme-signal-profile", value).apply() }
+
+    var themeSignalCustomKey: String
+        get() = prefs.getString("theme-signal-custom-key", "") ?: ""
+        set(value) { prefs.edit().putString("theme-signal-custom-key", value.trim()).apply() }
+
+    var themeSignalCustomNamespace: ThemeSignalProfile.Namespace
+        get() = ThemeSignalProfile.Namespace.fromInt(prefs.getInt("theme-signal-custom-namespace", 0))
+        set(value) { prefs.edit().putInt("theme-signal-custom-namespace", value.value).apply() }
+
+    var themeSignalCustomDark: Int
+        get() = prefs.getInt("theme-signal-custom-dark", 1)
+        set(value) { prefs.edit().putInt("theme-signal-custom-dark", value).apply() }
+
+    var themeSignalCustomLight: Int
+        get() = prefs.getInt("theme-signal-custom-light", 0)
+        set(value) { prefs.edit().putInt("theme-signal-custom-light", value).apply() }
+
+    /** The profile in use: the chosen preset, or the custom one (null while its key is empty). */
+    val themeSignalProfile: ThemeSignalProfile?
+        get() {
+            ThemeSignalProfile.preset(themeSignalProfileId)?.let { return it }
+            val key = themeSignalCustomKey
+            if (key.isEmpty()) return null
+            return ThemeSignalProfile(
+                id = ThemeSignalProfile.CUSTOM_ID,
+                key = key,
+                namespace = themeSignalCustomNamespace,
+                darkValues = setOf(themeSignalCustomDark),
+                lightValues = setOf(themeSignalCustomLight)
+            )
         }
 
     fun resolveCarSignalNight(carMode: Int): Boolean {
@@ -915,6 +977,16 @@ class Settings(private val context: Context) {
         get() = prefs.getBoolean("keep-dummy-vpn-during-session", false)
         set(value) { prefs.edit().putBoolean("keep-dummy-vpn-during-session", value).apply() }
 
+    /** Opens a plugged-in CarPlay box instead of ignoring it. Off until a real box and iPhone pass. */
+    var carPlayBoxEnabled: Boolean
+        get() = prefs.getBoolean("carplay-box-enabled", false)
+        set(value) { prefs.edit().putBoolean("carplay-box-enabled", value).apply() }
+
+    /** Opens an iPhone itself, with no box. Off until an iPhone round passes. */
+    var carPlayNativeEnabled: Boolean
+        get() = prefs.getBoolean("carplay-native-enabled", false)
+        set(value) { prefs.edit().putBoolean("carplay-native-enabled", value).apply() }
+
     /**
      * Whether this unit leaves its own WiFi network for the WiFi Direct bring-up, as a
      * [com.andrerinas.openheadunit.connection.wifi.direct.StationStandDownMode] value. A user who
@@ -1132,6 +1204,17 @@ class Settings(private val context: Context) {
         }
 
     /** The WiFi Direct group an endpoint last went out on, kept apart from the identity retirement clears. */
+    /**
+     * The channel a phone once answered `NO_SUPPORTED_WIFI_CHANNELS(-8)` to, or 0 for none.
+     *
+     * No endpoint is advertised for that channel again until the group is measured on a different
+     * one. Kept as a frequency rather than a flag so a group that genuinely moves is advertised
+     * again without anyone clearing it, and so the record cannot outlive the wall it describes.
+     */
+    var wppRefusedChannelMhz: Int
+        get() = prefs.getInt("wpp-refused-channel-mhz", 0)
+        set(value) { prefs.edit().putInt("wpp-refused-channel-mhz", value).apply() }
+
     var wifiDirectAdvertisedEndpoint: SoftApAdvertisedEndpoint?
         get() {
             val ssid = prefs.getString("wifi-direct-advertised-endpoint-ssid", null) ?: return null
@@ -1190,17 +1273,23 @@ class Settings(private val context: Context) {
         set(value) { prefs.edit().putInt("wifi-direct-group-name-changes", value).apply() }
 
     /**
-     * Set once three wireless sessions in a row set up every channel and rendered nothing.
+     * Set once three wireless sessions in a row on one link set up every channel and rendered nothing.
      *
      * The conclusion rather than the counter, the way `playback-focus-self-defeating` is: the
      * streak itself is [com.andrerinas.openheadunit.connection.VideoStarvationPolicy]'s and lives
      * in memory. Cleared only by the user changing the resolution or the frame rate, because the
      * cap is what makes the session render and clearing it on a rendering session would earn it
-     * again every time.
+     * again every time. Read it through CommManager.linkProvedTooSlow, which applies it to the
+     * session's link.
      */
-    var videoProfileStarvationCap: Boolean
+    var videoProfileStarvationCapStored: Boolean
         get() = prefs.getBoolean("video-profile-starvation-cap", false)
         set(value) { prefs.edit().putBoolean("video-profile-starvation-cap", value).apply() }
+
+    /** The links [videoProfileStarvationCapStored] covers, encoded by VideoStarvationPolicy. Empty means every link, which is how a cap stored before links were kept reads. */
+    var videoProfileStarvationCapLinks: Set<String>
+        get() = prefs.getStringSet("video-profile-starvation-cap-links", null)?.toSet() ?: emptySet()
+        set(value) { prefs.edit().putStringSet("video-profile-starvation-cap-links", HashSet(value)).apply() }
 
     /**
      * Asks the decoder for low-latency mode, through whichever key its vendor understands.
@@ -1294,6 +1383,16 @@ class Settings(private val context: Context) {
         get() = VehicleTypePolicy.sanitised(prefs.getInt("vehicle-type", VehicleTypePolicy.CAR))
         set(value) { prefs.edit().putInt("vehicle-type", value).apply() }
 
+    /**
+     * The car's own Bluetooth devices - its stereo, not the phone. While one is connected the unit
+     * announces a car whatever [vehicleType] says, so one unit can serve a car and a two-wheeler.
+     * Empty leaves the pick alone. Read after unlock only, so no device-protected mirror.
+     * See CarLinkPolicy.
+     */
+    var carBluetoothDeviceMacs: Set<String>
+        get() = prefs.getStringSet("vehicle-car-bt-macs", null) ?: emptySet()
+        set(value) { prefs.edit().putStringSet("vehicle-car-bt-macs", value).apply() }
+
     var headUnitMake: String
         get() = prefs.getString("head-unit-make", "Google")!!
         set(value) { prefs.edit().putString("head-unit-make", value).apply() }
@@ -1386,6 +1485,18 @@ class Settings(private val context: Context) {
         get() = prefs.getInt("aux-network-size", 0)
         set(value) { prefs.edit().putInt("aux-network-size", value).apply() }
 
+    /**
+     * The part of the network stream's frame a receiver shows, for a panel that is not a standard
+     * shape; 0 is the whole frame. See [SecondScreenOutputPolicy.networkPictureTarget].
+     */
+    var auxNetworkPictureWidth: Int
+        get() = prefs.getInt("aux-network-picture-width", 0)
+        set(value) { prefs.edit().putInt("aux-network-picture-width", value).apply() }
+
+    var auxNetworkPictureHeight: Int
+        get() = prefs.getInt("aux-network-picture-height", 0)
+        set(value) { prefs.edit().putInt("aux-network-picture-height", value).apply() }
+
     /** The TCP port the network stream listens on. */
     var auxNetworkPort: Int
         get() = NetworkStreamPolicy.portOrDefault(prefs.getInt("aux-network-port", NetworkStreamPolicy.DEFAULT_PORT))
@@ -1401,10 +1512,22 @@ class Settings(private val context: Context) {
         get() = RtpDestinationPolicy.portOrDefault(prefs.getInt("aux-rtp-port", RtpDestinationPolicy.DEFAULT_PORT))
         set(value) { prefs.edit().putInt("aux-rtp-port", value).apply() }
 
-    /** Seconds between the RTP push's keyframe requests while none arrives; 0 is off. */
-    var auxRtpRefreshSeconds: Int
-        get() = RtpRefreshPolicy.intervalOrDefault(prefs.getInt("aux-rtp-refresh-seconds", RtpRefreshPolicy.DEFAULT_INTERVAL_S))
-        set(value) { prefs.edit().putInt("aux-rtp-refresh-seconds", value).apply() }
+    /** Seconds between the RTP push's keyframe requests while none arrives; 0 is off.
+     * Stored in milliseconds; the pre-4.2 seconds value is migrated once. */
+    var auxRtpRefreshMs: Long
+        get() = RtpRefreshPolicy.intervalOrDefault(migratedRtpRefreshMs())
+        set(value) { prefs.edit().putLong("aux-rtp-refresh-ms", value).apply() }
+
+    private fun migratedRtpRefreshMs(): Long {
+        if (prefs.contains("aux-rtp-refresh-ms")) return prefs.getLong("aux-rtp-refresh-ms", RtpRefreshPolicy.DEFAULT_INTERVAL_MS)
+        val oldSeconds = prefs.getInt("aux-rtp-refresh-seconds", -1)
+        if (oldSeconds >= 0) {
+            val ms = RtpRefreshPolicy.intervalOrDefault(oldSeconds * 1000L)
+            prefs.edit().putLong("aux-rtp-refresh-ms", ms).remove("aux-rtp-refresh-seconds").apply()
+            return ms
+        }
+        return RtpRefreshPolicy.DEFAULT_INTERVAL_MS
+    }
 
     /** The stream's own profile and parameter sets for the settings SDP; empty until a session ran. */
     var auxRtpStreamParameters: String
@@ -1518,10 +1641,47 @@ class Settings(private val context: Context) {
     /** Whether WiFi/wireless settings should be shown (empty selection shows everything). */
     fun showsWifi(): Boolean = connectionModes.isEmpty() || ConnectionMode.WIFI in connectionModes
     /** The external-GPS choice only applies when a phone is connected; false only for Self-only. */
-    fun showsExternalGps(): Boolean = showsUsb() || showsWifi()
+    fun showsExternalGps(): Boolean = showsAndroidAuto() && (showsUsb() || showsWifi())
 
-    /** Whether Self Mode settings should be shown (empty selection shows everything). */
-    fun showsSelf(): Boolean = connectionModes.isEmpty() || ConnectionMode.SELF in connectionModes
+    /** Whether Self Mode settings should be shown (Android Auto only). */
+    fun showsSelf(): Boolean = showsAndroidAuto() && (connectionModes.isEmpty() || ConnectionMode.SELF in connectionModes)
+
+    /**
+     * Which projection platform(s) the user uses. Drives which settings, wizard steps, and
+     * background listeners are active. Migrated once: existing users with CarPlay already enabled
+     * default to [ProjectionPlatform.BOTH], everyone else to [ProjectionPlatform.ANDROID_AUTO].
+     */
+    enum class ProjectionPlatform(val key: String) {
+        ANDROID_AUTO("android_auto"),
+        CARPLAY("carplay"),
+        BOTH("both");
+
+        val includesAndroidAuto: Boolean get() = this != CARPLAY
+        val includesCarPlay: Boolean get() = this != ANDROID_AUTO
+
+        companion object {
+            fun fromKey(key: String?): ProjectionPlatform? = values().firstOrNull { it.key == key }
+        }
+    }
+
+    var projectionPlatform: ProjectionPlatform
+        get() {
+            val stored = ProjectionPlatform.fromKey(prefs.getString("projection-platform", null))
+            if (stored != null) return stored
+            val migrated = if (carPlayNativeEnabled || carPlayBoxEnabled) {
+                ProjectionPlatform.BOTH
+            } else {
+                ProjectionPlatform.ANDROID_AUTO
+            }
+            projectionPlatform = migrated
+            return migrated
+        }
+        set(value) {
+            prefs.edit().putString("projection-platform", value.key).apply()
+        }
+
+    fun showsAndroidAuto(): Boolean = projectionPlatform.includesAndroidAuto
+    fun showsCarPlay(): Boolean = projectionPlatform.includesCarPlay
 
     var autoConnectLastSession: Boolean
         get() = prefs.getBoolean("auto-connect-last-session", false)
@@ -1746,6 +1906,11 @@ class Settings(private val context: Context) {
     var listenForUsbDevices: Boolean
         get() = prefs.getBoolean("listen-for-usb-devices", true)
         set(value) { prefs.edit().putBoolean("listen-for-usb-devices", value).apply() }
+
+    /** When true, request USB permission automatically if Android's attach handler did not grant it. */
+    var autoRequestUsbPermission: Boolean
+        get() = prefs.getBoolean(KEY_AUTO_REQUEST_USB_PERMISSION, true)
+        set(value) { prefs.edit().putBoolean(KEY_AUTO_REQUEST_USB_PERMISSION, value).apply() }
 
     /** When true, the home screen presents USB connections as wireless (for USB wireless dongles). */
     var usbWirelessDongle: Boolean
@@ -2232,6 +2397,13 @@ class Settings(private val context: Context) {
             prefs.edit().putInt("overlay-fields", PerformanceOverlayPolicy.toBits(value)).apply()
         }
 
+    // Field names joined by commas, written only when changed (ADR 0001).
+    var overlayOrder: List<PerformanceOverlayField>
+        get() = PerformanceOverlayPolicy.normalizeOrder(prefs.getString("overlay-order", null))
+        set(value) {
+            prefs.edit().putString("overlay-order", value.joinToString(",") { it.name }).apply()
+        }
+
     companion object {
         const val PREFS_NAME = "settings"
 
@@ -2440,6 +2612,7 @@ class Settings(private val context: Context) {
         private const val KEY_AUTO_START_ON_USB = "auto-start-on-usb"
         const val KEY_SCREEN_ORIENTATION = "screen-orientation"
         private const val KEY_LISTEN_FOR_USB_DEVICES = "listen-for-usb-devices"
+        private const val KEY_AUTO_REQUEST_USB_PERMISSION = "auto-request-usb-permission"
         private const val KEY_USB_WIRELESS_DONGLE = "usb-wireless-dongle"
         private const val KEY_AUTO_START_BT_MAC = "auto-start-bt-mac"
         private const val KEY_AUTO_START_BT_MACS = "auto-start-bt-macs"
@@ -2757,7 +2930,8 @@ class Settings(private val context: Context) {
         LIGHT_SENSOR(6),
         SCREEN_BRIGHTNESS(7),
         CAR_SIGNAL(8),
-        LOCATION(9);
+        LOCATION(9),
+        SYSTEM_SIGNAL(10);
 
         companion object {
             private val map = values().associateBy(AppTheme::value)
@@ -2801,10 +2975,34 @@ class Settings(private val context: Context) {
         get() = prefs.getBoolean("use-gradient-background", false)
         set(value) { prefs.edit().putBoolean("use-gradient-background", value).apply() }
 
-    /** Own solid color for the system bars (status and navigation), as opaque ARGB. 0 is not set. */
+    /**
+     * Own solid color for the system bars (status and navigation) as opaque ARGB, 0 is not set:
+     * the one color of the single mode, and the light theme's color of the per-theme mode.
+     */
     var systemBarColor: Int
         get() = prefs.getInt("system-bar-color", 0)
         set(value) { prefs.edit().putInt("system-bar-color", value).apply() }
+
+    private val systemBarColorNightOrNull: Int?
+        get() = if (prefs.contains("system-bar-color-night")) prefs.getInt("system-bar-color-night", 0) else null
+
+    /** The dark theme's color of the per-theme mode. Follows [systemBarColor] until it has been set once. */
+    var systemBarColorNight: Int
+        get() = systemBarColorNightOrNull ?: systemBarColor
+        set(value) { prefs.edit().putInt("system-bar-color-night", value).apply() }
+
+    /** How the system bar color is chosen; see [SystemBarColorPolicy]. */
+    var systemBarColorMode: SystemBarColorPolicy.Mode
+        get() = SystemBarColorPolicy.mode(
+            if (prefs.contains("system-bar-color-mode")) prefs.getInt("system-bar-color-mode", 0) else null,
+            systemBarColor,
+            systemBarColorNightOrNull != null
+        )
+        set(value) { prefs.edit().putInt("system-bar-color-mode", value.value).apply() }
+
+    /** The own system bar color to paint for the theme that is showing, 0 when there is none. */
+    fun systemBarColorFor(isNight: Boolean): Int =
+        SystemBarColorPolicy.resolve(systemBarColorMode, isNight, systemBarColor, systemBarColorNightOrNull)
 
     var aaMonochromeEnabled: Boolean
         get() = prefs.getBoolean("aa-monochrome-enabled", false)
