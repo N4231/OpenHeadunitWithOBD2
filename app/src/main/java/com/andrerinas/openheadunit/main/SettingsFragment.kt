@@ -1181,6 +1181,47 @@ class SettingsFragment : Fragment() {
             }
         ))
 
+        items.add(SettingItem.SettingEntry(
+            stableId = "obd2Address",
+            nameResId = 0,
+            nameOverride = "OBD2 Bluetooth Device",
+            value = pending.obd2Address?.takeIf { it.isNotEmpty() } ?: "Not Selected",
+            onClick = {
+                if (androidx.core.content.ContextCompat.checkSelfPermission(requireContext(), android.Manifest.permission.BLUETOOTH_CONNECT) != android.content.pm.PackageManager.PERMISSION_GRANTED) {
+                    com.andrerinas.openheadunit.utils.ToastUtils.showToast(requireContext(), "Bluetooth permission required", android.widget.Toast.LENGTH_SHORT)
+                } else {
+                    val bluetoothAdapter = com.andrerinas.openheadunit.utils.BluetoothHelper.getBluetoothAdapter(requireContext())
+                    val bondedDevices = bluetoothAdapter?.bondedDevices?.toList() ?: emptyList()
+                    val deviceNames = bondedDevices.map { it.name ?: it.address }
+                    val deviceAddresses = bondedDevices.map { it.address }
+
+                    val currentIndex = deviceAddresses.indexOf(pending.obd2Address ?: "").coerceAtLeast(0)
+
+                    com.google.android.material.dialog.MaterialAlertDialogBuilder(requireContext(), R.style.DarkAlertDialog)
+                        .setTitle("Select OBD2 Adapter")
+                        .setSingleChoiceItems(deviceNames.toTypedArray(), currentIndex) { dialog, which ->
+                            pending.obd2Address = deviceAddresses[which]
+                            settings.obd2Address = deviceAddresses[which]
+                            checkChanges()
+                            dialog.dismiss()
+                            updateSettingsList()
+                        }
+                        .setNegativeButton(android.R.string.cancel, null)
+                        .show()
+                }
+            }
+        ))
+
+        items.add(SettingItem.SettingEntry(
+            stableId = "testObd2",
+            nameResId = 0,
+            nameOverride = "Test OBD2 Connection",
+            value = "Click to test speed reading",
+            onClick = {
+                showObd2TestDialog()
+            }
+        ))
+
         // --- Apple CarPlay ---
         items.add(SettingItem.CategoryHeader("carPlay", R.string.category_carplay))
 
