@@ -830,11 +830,18 @@
     <string name="device_specific_model_none">Not selected</string>
     <string name="device_specific_model_adayo_haval">Adayo (Haval)</string>
     <string name="device_specific_model_lynk_co">Lynk &amp; Co</string>
+    <string name="device_specific_model_tengshi">TS / Tengshi (com.ts.MainUI)</string>
+    <string name="device_specific_mainui_checking">Checking MainUI access…</string>
+    <string name="device_specific_mainui_unavailable">MainUI access is unavailable. The reverse camera function is disabled on this device.</string>
     <string name="device_specific_lynk_co_wifi">Fix Wi-Fi for this head unit</string>
     <string name="device_specific_lynk_co_wifi_summary">Allows this app to work with headunit\'s internal WiFi.</string>
     <string name="device_specific_lynk_co_wifi_help">Tested on Lynk &amp; Co 09 only.</string>
+    <string name="device_specific_tengshi_sound">Fix missing Android Auto sound</string>
+    <string name="device_specific_tengshi_sound_summary">Switches the unit\'s sound from the radio to Android Auto.</string>
+    <string name="device_specific_tengshi_sound_help">Turn this on if Android Auto connects but you hear no sound, or if the radio keeps playing. Each time Android Auto opens, Open Headunit switches the unit\'s sound to Android. Leave it off if you listen through the car\'s own Bluetooth.</string>
     <string name="device_specific_pause_projection_reverse">Pause Android Auto projection on Reverse gear</string>
     <string name="device_specific_pause_projection_reverse_summary">Pause Android Auto while the car is in Reverse.</string>
+    <string name="device_specific_pause_projection_reverse_tengshi_help">Android Auto stays behind the rear camera while the car is in Reverse and comes back after it. The fix needs the unit\'s MainUI service.</string>
     <string name="device_specific_pause_projection_reverse_help">While the car is in Reverse, the app releases Android Auto video focus so the rear camera can show. When Reverse ends, the projection comes back. The app reads the gear from the unit\'s MCU, so the fix works only where the app can reach the MCU.</string>
     <string name="pref_enable_car_launcher_title">Use as Car Launcher</string>
     <string name="pref_enable_car_launcher_summary">Open the app from the Home button.</string>
@@ -880,6 +887,9 @@
     <string name="enable_audio_sink">Audio Sink</string>
     <string name="enable_audio_sink_description">Plays Android Auto sound through this unit. Turn it off to keep the sound on the phone, for example when the phone already feeds the car\'s speakers. The unit then shows the picture only. Calls never use this audio: they play on the Bluetooth hands-free device connected to the phone (car, intercom or headset), or on the phone itself.</string>
     <string name="enable_audio_sink_summary">Play Android Auto sound on this unit. Off: the phone plays it.</string>
+    <string name="maps_audio_only">Maps Audio Only</string>
+    <string name="maps_audio_only_summary">Navigation guidance only: no music, no phone calls on this unit.</string>
+    <string name="maps_audio_only_description">Announces the guidance and system-sound channels but not the media channel, so the phone sends no music and no media app can play through this unit. It also withholds the hands-free address, so Android Auto keeps telephony disabled and calls stay on the phone. Assistant replies share the guidance channel, so an assistant answer will still be heard.</string>
     <string name="static_audio_focus">Static Audio Focus</string>
     <string name="static_audio_focus_description">Tells the phone that audio focus is always held. This stops the sound dropping out on generic head units that report focus wrongly. It also lowers the music volume by software during spoken navigation. Leave it off unless the sound drops out.</string>
     <string name="static_audio_focus_summary">Tell the phone audio focus is always held, to stop audio routing losses.</string>
@@ -1659,6 +1669,7 @@
     <string name="connection_issue_banner_video_link_too_slow">The WiFi link was too slow for video, so the app asks the phone for at most 720p at 30 FPS. Tap to set a lower resolution yourself. A 5 GHz network also helps.</string>
     <string name="connection_issue_banner_five_ghz_channel_refused">This unit would not use the 5 GHz channel you chose and picked one some phones cannot see. Tap to switch WiFi Direct to 2.4 GHz, which works everywhere.</string>
     <string name="connection_issue_banner_headunit_server_deaf">Android Auto\'s head unit server on your phone has stopped answering. On the phone, stop and start it again in Android Auto\'s developer settings.</string>
+    <string name="connection_issue_banner_aa_projection_role">Android Auto on this device does not have the car projection role that Android 13 and later need, so it stops when Self Mode connects. Self Mode works only where Android Auto is a system app with this role.</string>
     <string name="connection_issue_banner_stale_endpoint">Your phone is trying an old network address for this unit. If it does not connect, forget this unit in Android Auto on your phone and connect again.</string>
     <string name="connection_issue_banner_hands_free_held">Another device is using this unit\'s hands-free connection, which Android Auto needs. Disconnect that device and this unit will try again.</string>
     <string name="connection_issue_banner_phone_refused_hands_free">Your phone turned down this unit\'s Bluetooth connection, which Android Auto needs. Phones take two Bluetooth audio devices at a time, and the car\'s own Bluetooth plus earbuds or a headset fill them. Disconnect one and this unit will connect by itself.</string>
@@ -1704,6 +1715,7 @@
     <string name="external_bt_module_last_phone">Last phone connected through the module</string>
     <string name="external_bt_blink_transport_description">Experimental, for FYT units whose phone pairs for calls with a separate Bluetooth module, such as DUDUAUTO on DUDUOS. The module carries the wireless Android Auto handshake, and the stock Car Link app normally answers it. With this chosen, this app answers instead, so calls stay on the module and the car speakers. Disable the stock Car Link app first (pm disable-user com.syu.carlink), or both read one channel.</string>
     <string name="external_bt_zj_socket_transport_description">For units whose ZJ Bluetooth module carries the wireless Android Auto handshake over a local socket (/dev/socket/zj_bt_socket). The app uses it by itself when that socket accepts a connection. Choose this only if your unit has the socket and the app does not see it.</string>
+    <string name="external_bt_suding_transport_description">For Suding and Carlinkit Tbox units whose external Bluetooth daemon (sdsdk816) reports connection state on /dev/rf_serial and carries the wireless Android Auto RFCOMM stream over /dev/socket/goc_rfcom. The app uses it automatically when that socket accepts a connection. Stop or disable SpeedPlay/AutoKit if both read /dev/rf_serial at the same time.</string>
     <string name="external_bt_blink_refused_stock_enabled">External Bluetooth module: the stock Car Link app is still enabled. Disable it (pm disable-user com.syu.carlink) or choose another Bluetooth link.</string>
     <string name="external_bt_blink_refused_stock_running">External Bluetooth module: the stock Car Link app is disabled but still running. Restart the unit.</string>
     <string name="external_bt_blink_refused_root">External Bluetooth module: opening the module\'s channel needs root on this unit, and root access was denied or is not available.</string>
@@ -1734,6 +1746,8 @@
     <string name="scan_with_wireless_helper">Scan this QR Code using the QR Scanner in Wireless Helper on your phone.</string>
     <string name="share_hotspot_qr_error">Could not retrieve active Wi-Fi hotspot credentials. Please ensure your hotspot is turned on and Location is enabled.</string>
     <string name="carplay_box_title">CarPlay box (experimental)</string>
+    <string name="carplay_box_plug_phone">Plug your iPhone into the CarPlay box</string>
+    <string name="carplay_box_bt_name">Or pair your phone over Bluetooth with %1$s</string>
     <string name="carplay_box_description">Opens a plugged-in CarPlay box. Keep this app open. Untested with an iPhone.</string>
     <string name="carplay_native_header">Native CarPlay (experimental)</string>
     <string name="carplay_native_title">Native CarPlay over USB</string>
@@ -1946,6 +1960,7 @@
     <string name="bt_link_this_unit">This unit\'s own Bluetooth</string>
     <string name="bt_link_zlink">Car Bluetooth module (ZLink)</string>
     <string name="bt_link_zj">Car Bluetooth module (ZJ)</string>
+    <string name="bt_link_suding">Car Bluetooth module (Suding)</string>
     <string name="bt_link_blink">Car Bluetooth module (FYT BLINK)</string>
     <string name="bt_link_esp32">ESP32 relay board</string>
     <string name="bt_link_esp32_unpaired">ESP32 relay board, not paired yet</string>

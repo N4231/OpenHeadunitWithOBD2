@@ -770,6 +770,7 @@
     <string name="device_specific_model_adayo_haval">Adayo (Haval)</string>
     <string name="device_specific_pause_projection_reverse">Pausar a projeção do Android Auto em marcha-atrás</string>
     <string name="device_specific_pause_projection_reverse_summary">Pausa o Android Auto com o carro em marcha-atrás.</string>
+    <string name="device_specific_pause_projection_reverse_tengshi_help">O Android Auto fica atrás da câmara traseira enquanto o carro está em marcha-atrás e volta depois. A correção precisa do serviço MainUI da unidade.</string>
     <string name="device_specific_pause_projection_reverse_help">Enquanto o carro está em marcha-atrás, a aplicação liberta o foco de vídeo do Android Auto para a câmara traseira poder aparecer. Quando a marcha-atrás termina, a projeção volta. A aplicação lê a mudança na MCU da unidade, por isso a correção só funciona onde a aplicação acede à MCU.</string>
     <string name="pref_enable_car_launcher_title">Utilizar como Car Launcher</string>
     <string name="pref_enable_car_launcher_summary">Abre a aplicação pelo botão Início.</string>
@@ -1502,6 +1503,7 @@
     <string name="connection_issue_banner_video_link_too_slow">A ligação Wi-Fi era demasiado lenta para vídeo, por isso a app pede ao telemóvel no máximo 720p a 30 FPS. Toque para definir manualmente uma resolução mais baixa. Uma rede de 5 GHz também ajuda.</string>
     <string name="connection_issue_banner_five_ghz_channel_refused">Esta unidade não usou o canal de 5 GHz que escolheu e selecionou um que alguns telemóveis não conseguem ver. Toque para mudar o Wi-Fi Direct para 2,4 GHz, que funciona em todo o lado.</string>
     <string name="connection_issue_banner_headunit_server_deaf">O servidor da unidade do Android Auto no telemóvel deixou de responder. No telemóvel, pare-o e inicie-o de novo nas definições de programador do Android Auto.</string>
+    <string name="connection_issue_banner_aa_projection_role">O Android Auto neste dispositivo não tem a função de projeção automóvel que o Android 13 ou posterior exige, por isso para quando o Modo Próprio se liga. O Modo Próprio só funciona onde o Android Auto é uma aplicação do sistema com esta função.</string>
     <string name="connection_issue_banner_stale_endpoint">O telemóvel está a tentar um endereço de rede antigo desta unidade. Se não se ligar, esqueça esta unidade no Android Auto do telemóvel e ligue de novo.</string>
     <string name="connection_issue_banner_hands_free_held">Outro dispositivo está a utilizar a ligação mãos-livres desta unidade, de que o Android Auto precisa. Desligue esse dispositivo e a unidade tentará novamente.</string>
     <string name="connection_issue_banner_hands_free_record_refused">O Bluetooth desta unidade recusou a configuração mãos-livres de que o Android Auto precisa, por isso a ligação sem fios pode não arrancar. Um cabo ou outro modo sem fios não a exige.</string>
@@ -1573,6 +1575,8 @@
     <string name="scan_with_wireless_helper">Leia este código QR com o leitor do Wireless Helper no seu telemóvel.</string>
     <string name="share_hotspot_qr_error">Não foi possível obter os dados da zona Wi-Fi ativa. Certifique-se de que a zona Wi-Fi e a localização estão ativadas.</string>
     <string name="carplay_box_title">Caixa CarPlay (experimental)</string>
+    <string name="carplay_box_plug_phone">Ligue o iPhone à caixa CarPlay</string>
+    <string name="carplay_box_bt_name">Ou emparelhe o telemóvel por Bluetooth com %1$s</string>
     <string name="carplay_box_description">Abre uma caixa CarPlay ligada. Mantenha esta aplicação aberta. Não testado com um iPhone.</string>
     <string name="carplay_native_header">CarPlay nativo (experimental)</string>
     <string name="carplay_native_title">CarPlay nativo por USB</string>
@@ -2066,13 +2070,21 @@
     <string name="home_hotspot_not_found">Nenhum Wi-Fi ligado. A zona Wi-Fi do telemóvel está ativa?</string>
     <string name="home_wifi_hotspot_hint">A zona Wi-Fi do telemóvel está ativa?</string>
     <string name="home_wifi_off_hint">Ative-o para ligar</string>
+    <string name="maps_audio_only_summary">Apenas indicações de navegação: sem música nem chamadas nesta unidade.</string>
+    <string name="maps_audio_only_description">Anuncia os canais de indicações e de sons do sistema, mas não o canal de multimédia, pelo que o telemóvel não envia música e nenhuma aplicação de multimédia reproduz nesta unidade. Também não anuncia o endereço mãos-livres, pelo que o Android Auto mantém a telefonia desativada e as chamadas ficam no telemóvel. As respostas do assistente usam o mesmo canal de indicações e continuam a ouvir-se.</string>
     <string name="hide_exit_button_label">Ocultar o botão de saída</string>
     <string name="hide_exit_button_summary">Pedir ao Android Auto para ocultar a seta de regresso ao carro.</string>
     <string name="hide_exit_button_help">Pede ao Android Auto para não mostrar o botão de seta de regresso ao carro no topo da barra (GAL 5.0+). Aplica-se na próxima ligação.</string>
     <string name="device_specific_model_lynk_co">Lynk &amp; Co</string>
+    <string name="device_specific_model_tengshi">TS / Tengshi (com.ts.MainUI)</string>
+    <string name="device_specific_mainui_checking">A verificar o acesso ao MainUI…</string>
+    <string name="device_specific_mainui_unavailable">O acesso ao MainUI não está disponível. A função da câmara de marcha-atrás está desativada neste dispositivo.</string>
     <string name="device_specific_lynk_co_wifi">Corrigir Wi-Fi para esta unidade</string>
     <string name="device_specific_lynk_co_wifi_summary">Permite que a aplicação utilize o Wi-Fi interno da unidade.</string>
     <string name="device_specific_lynk_co_wifi_help">Testado apenas no Lynk &amp; Co 09.</string>
+    <string name="device_specific_tengshi_sound">Corrigir a falta de som do Android Auto</string>
+    <string name="device_specific_tengshi_sound_summary">Muda o som da unidade do rádio para o Android Auto.</string>
+    <string name="device_specific_tengshi_sound_help">Ative se o Android Auto se ligar, mas não ouvir som, ou se o rádio continuar a tocar. Sempre que o Android Auto abre, o Open Headunit muda o som da unidade para o Android. Deixe desativado se ouve através do Bluetooth do próprio carro.</string>
     <string name="carplay_native_wireless_listening">Sem fios: à escuta</string>
     <string name="carplay_native_wireless_connected">Sem fios: ligado</string>
     <string name="carplay_native_wireless_bt_mac_hint">Sem fios: MAC Bluetooth ocultado pelo Android — defina o Endereço Bluetooth nas Definições</string>

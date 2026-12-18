@@ -880,6 +880,8 @@
     <string name="scan_with_wireless_helper">Escanea este código QR usando el escáner QR en Wireless Helper en tu teléfono.</string>
     <string name="share_hotspot_qr_error">No se pudieron obtener las credenciales del punto de acceso Wi-Fi activo. Comprueba que esté activado y que la ubicación esté habilitada.</string>
     <string name="carplay_box_title">Caja CarPlay (experimental)</string>
+    <string name="carplay_box_plug_phone">Conecta tu iPhone a la caja CarPlay</string>
+    <string name="carplay_box_bt_name">O vincula tu teléfono por Bluetooth con %1$s</string>
     <string name="carplay_box_description">Abre una caja CarPlay conectada. Mantén abierta esta app. No se probó con un iPhone.</string>
     <string name="carplay_native_header">CarPlay nativo (experimental)</string>
     <string name="carplay_native_title">CarPlay nativo por USB</string>
@@ -1294,6 +1296,7 @@
     <string name="external_bt_module_last_phone">Último teléfono conectado mediante el módulo</string>
     <string name="external_bt_blink_transport_description">Experimental, para unidades FYT cuyo teléfono se vincula para llamadas con un módulo Bluetooth aparte, como DUDUAUTO en DUDUOS. El módulo lleva el protocolo de enlace de Android Auto inalámbrico, que normalmente responde la app Car Link original. Con esta opción elegida, responde esta app, así que las llamadas se quedan en el módulo y en los altavoces del auto. Desactiva primero la app Car Link original (pm disable-user com.syu.carlink), o ambas leerán el mismo canal.</string>
     <string name="external_bt_zj_socket_transport_description">Para unidades cuyo módulo Bluetooth ZJ lleva el protocolo de enlace de Android Auto inalámbrico por un socket local (/dev/socket/zj_bt_socket). La app lo usa sola cuando ese socket acepta una conexión. Elige esto solo si tu unidad tiene el socket y la app no lo detecta.</string>
+    <string name="external_bt_suding_transport_description">Para unidades Suding y Carlinkit Tbox cuyo demonio Bluetooth externo (sdsdk816) reporta el estado en /dev/rf_serial y lleva el canal RFCOMM de Android Auto inalámbrico por /dev/socket/goc_rfcom. La app lo usa automáticamente cuando ese socket acepta una conexión. Detén o desactiva SpeedPlay/AutoKit si ambos leen /dev/rf_serial al mismo tiempo.</string>
     <string name="external_bt_blink_refused_stock_enabled">Módulo Bluetooth externo: la app Car Link original sigue activada. Desactívala (pm disable-user com.syu.carlink) o elige otro enlace Bluetooth.</string>
     <string name="external_bt_blink_refused_stock_running">Módulo Bluetooth externo: la app Car Link original está desactivada, pero sigue en ejecución. Reinicia la unidad.</string>
     <string name="external_bt_blink_refused_root">Módulo Bluetooth externo: abrir el canal del módulo requiere root en esta unidad, y se denegó el acceso root o no está disponible.</string>
@@ -1386,6 +1389,7 @@
     <string name="connection_issue_banner_video_link_too_slow">El enlace Wi-Fi era demasiado lento para el video, así que la app le pide al teléfono 720p y 30 FPS como máximo. Toca para definir tú mismo una resolución más baja. Una red de 5 GHz también ayuda.</string>
     <string name="connection_issue_banner_five_ghz_channel_refused">Esta unidad no quiso usar el canal de 5 GHz que elegiste y escogió uno que algunos teléfonos no ven. Toca para cambiar Wi-Fi Direct a 2,4 GHz, que funciona en todas partes.</string>
     <string name="connection_issue_banner_headunit_server_deaf">El servidor de unidad principal de Android Auto en tu teléfono dejó de responder. En el teléfono, deténlo y vuelve a iniciarlo en las opciones para desarrolladores de Android Auto.</string>
+    <string name="connection_issue_banner_aa_projection_role">Android Auto no tiene en este dispositivo el rol de proyección en el auto que requiere Android 13 o posterior, por lo que se detiene cuando se conecta el modo autónomo. El modo autónomo solo funciona donde Android Auto es una app del sistema con este rol.</string>
     <string name="connection_issue_banner_hands_free_held">Otro dispositivo está usando la conexión de manos libres de esta unidad, que Android Auto necesita. Desconéctalo y la unidad volverá a intentarlo.</string>
     <string name="connection_issue_banner_dismiss">Descartar</string>
     <string name="auto_connect_pill_cancel">Dejar de conectar</string>
@@ -1963,6 +1967,7 @@
     <string name="wifi_scan_summary_wifi_off">El Wi-Fi normal debe estar apagado al usar el punto de acceso</string>
     <string name="wifi_scan_title">Pausar búsquedas automáticas de Wi-Fi (Shizuku)</string>
     <string name="wifi_scan_wifi_settings">Abrir ajustes de Wi-Fi</string>
+    <string name="device_specific_pause_projection_reverse_tengshi_help">Android Auto queda detrás de la cámara trasera mientras el vehículo está en reversa y vuelve después. La corrección necesita el servicio MainUI de la unidad.</string>
     <string name="device_specific_pause_projection_reverse_help">Mientras el vehículo está en reversa, la app libera el foco de video de Android Auto para que se vea la cámara trasera. Cuando termina la reversa, la proyección vuelve. La app lee la marcha desde la MCU de la unidad, así que la corrección solo funciona donde la app llega a la MCU.</string>
 
     <!-- Bluetooth relay (ESP32) -->
@@ -1974,6 +1979,7 @@
     <string name="bt_link_this_unit">Bluetooth propio de esta unidad</string>
     <string name="bt_link_zlink">Módulo Bluetooth del auto (ZLink)</string>
     <string name="bt_link_zj">Módulo Bluetooth del auto (ZJ)</string>
+    <string name="bt_link_suding">Módulo Bluetooth del auto (Suding)</string>
     <string name="bt_link_blink">Módulo Bluetooth del auto (FYT BLINK)</string>
     <string name="bt_link_esp32">Placa de relé ESP32</string>
     <string name="bt_link_esp32_unpaired">Placa de relé ESP32, aún sin vincular</string>
@@ -2025,13 +2031,21 @@
     <string name="home_hotspot_not_found">No hay Wi-Fi conectado. ¿Está activa la zona Wi-Fi del teléfono?</string>
     <string name="home_wifi_hotspot_hint">¿Está activa la zona Wi-Fi del teléfono?</string>
     <string name="home_wifi_off_hint">Actívalo para conectar</string>
+    <string name="maps_audio_only_summary">Solo indicaciones de navegación: sin música ni llamadas en esta unidad.</string>
+    <string name="maps_audio_only_description">Anuncia los canales de indicaciones y sonidos del sistema, pero no el de medios, así que el teléfono no envía música y ninguna aplicación de medios puede reproducir en esta unidad. Tampoco anuncia la dirección manos libres, por lo que Android Auto mantiene la telefonía desactivada y las llamadas se quedan en el teléfono. Las respuestas del asistente comparten el canal de indicaciones y seguirán oyéndose.</string>
     <string name="hide_exit_button_label">Ocultar el botón de salida</string>
     <string name="hide_exit_button_summary">Pedir a Android Auto que oculte la flecha para volver al coche.</string>
     <string name="hide_exit_button_help">Pide a Android Auto que no muestre el botón de flecha para volver al coche en la parte superior de la barra (GAL 5.0+). Se aplica en la próxima conexión.</string>
     <string name="device_specific_model_lynk_co">Lynk &amp; Co</string>
+    <string name="device_specific_model_tengshi">TS / Tengshi (com.ts.MainUI)</string>
+    <string name="device_specific_mainui_checking">Comprobando el acceso a MainUI…</string>
+    <string name="device_specific_mainui_unavailable">El acceso a MainUI no está disponible. La función de la cámara de reversa está desactivada en este dispositivo.</string>
     <string name="device_specific_lynk_co_wifi">Corregir Wi-Fi para esta unidad</string>
     <string name="device_specific_lynk_co_wifi_summary">Permite que la app use el Wi-Fi interno de la unidad principal.</string>
     <string name="device_specific_lynk_co_wifi_help">Probado solo en Lynk &amp; Co 09.</string>
+    <string name="device_specific_tengshi_sound">Corregir la falta de sonido de Android Auto</string>
+    <string name="device_specific_tengshi_sound_summary">Cambia el sonido de la unidad de la radio a Android Auto.</string>
+    <string name="device_specific_tengshi_sound_help">Activa esta opción si Android Auto se conecta pero no escuchas nada, o si la radio sigue sonando. Cada vez que se abre Android Auto, Open Headunit cambia el sonido de la unidad a Android. Déjala desactivada si escuchas por el Bluetooth propio del auto.</string>
     <string name="carplay_native_wireless_listening">Inalámbrico: escuchando</string>
     <string name="carplay_native_wireless_connected">Inalámbrico: conectado</string>
     <string name="carplay_native_wireless_bt_mac_hint">Inalámbrico: Android oculta la MAC Bluetooth — configura la dirección Bluetooth en Ajustes</string>

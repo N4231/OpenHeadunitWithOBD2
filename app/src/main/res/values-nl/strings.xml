@@ -879,6 +879,8 @@
     <string name="scan_with_wireless_helper">Scan deze QR-code met de QR-scanner in Wireless Helper op je telefoon.</string>
     <string name="share_hotspot_qr_error">De gegevens van de actieve Wi-Fi-hotspot konden niet worden opgehaald. Zorg dat je hotspot aanstaat en locatie is ingeschakeld.</string>
     <string name="carplay_box_title">CarPlay-box (experimenteel)</string>
+    <string name="carplay_box_plug_phone">Sluit je iPhone aan op de CarPlay-box</string>
+    <string name="carplay_box_bt_name">Of koppel je telefoon via Bluetooth met %1$s</string>
     <string name="carplay_box_description">Opent een aangesloten CarPlay-box. Houd deze app open. Niet getest met een iPhone.</string>
     <string name="carplay_native_header">Native CarPlay (experimenteel)</string>
     <string name="carplay_native_title">Native CarPlay via USB</string>
@@ -1378,6 +1380,7 @@
     <string name="connection_issue_banner_video_link_too_slow">De wifi-verbinding was te traag voor video, dus vraagt de app de telefoon om maximaal 720p bij 30 FPS. Tik om zelf een lagere resolutie in te stellen. Een 5GHz-netwerk helpt ook.</string>
     <string name="connection_issue_banner_five_ghz_channel_refused">Dit apparaat wilde het door jou gekozen 5GHz-kanaal niet gebruiken en koos er een dat sommige telefoons niet zien. Tik om Wi-Fi Direct naar 2,4 GHz te zetten, wat overal werkt.</string>
     <string name="connection_issue_banner_headunit_server_deaf">De headunitserver van Android Auto op je telefoon reageert niet meer. Stop de server op je telefoon en start hem opnieuw in de ontwikkelaarsinstellingen van Android Auto.</string>
+    <string name="connection_issue_banner_aa_projection_role">Android Auto op dit apparaat heeft de rol voor autoprojectie niet die Android 13 en hoger vereisen, dus het stopt zodra de zelfstandige modus verbinding maakt. De zelfstandige modus werkt alleen als Android Auto een systeem-app met deze rol is.</string>
     <string name="connection_issue_banner_hands_free_held">Een ander apparaat gebruikt de handsfreeverbinding van dit apparaat, die Android Auto nodig heeft. Koppel dat apparaat los en dit apparaat probeert het opnieuw.</string>
     <string name="connection_issue_banner_dismiss">Sluiten</string>
     <string name="auto_connect_pill_cancel">Verbinden stoppen</string>
@@ -1586,6 +1589,7 @@
     <string name="device_specific_model_adayo_haval">Adayo (Haval)</string>
     <string name="device_specific_pause_projection_reverse">Android Auto-projectie pauzeren in de achteruitversnelling</string>
     <string name="device_specific_pause_projection_reverse_summary">Pauzeer Android Auto als de auto in de achteruit staat.</string>
+    <string name="device_specific_pause_projection_reverse_tengshi_help">Android Auto blijft achter de camera zolang de auto in de achteruit staat en komt daarna terug. De oplossing heeft de MainUI-service van de headunit nodig.</string>
     <string name="device_specific_pause_projection_reverse_help">Als de auto in de achteruit staat, geeft de app de videofocus van Android Auto vrij, zodat de achteruitrijcamera kan tonen. Als je niet meer achteruit rijdt, komt de projectie terug. De app leest de versnelling uit de MCU van de unit. De oplossing werkt dus alleen waar de app bij de MCU kan.</string>
     <string name="pref_enable_floating_button_title">Zwevende startknop</string>
     <string name="pref_enable_floating_button_summary">Toont een knop om terug te keren naar Open Headunit.</string>
@@ -2018,13 +2022,21 @@
     <string name="home_hotspot_not_found">Geen wifi verbonden. Staat de hotspot van de telefoon aan?</string>
     <string name="home_wifi_hotspot_hint">Staat de hotspot van de telefoon aan?</string>
     <string name="home_wifi_off_hint">Zet het aan om te verbinden</string>
+    <string name="maps_audio_only_summary">Alleen navigatie-instructies: geen muziek of gesprekken op dit apparaat.</string>
+    <string name="maps_audio_only_description">Meldt de kanalen voor instructies en systeemgeluiden aan, maar niet het mediakanaal. De telefoon stuurt dus geen muziek en geen enkele media-app kan op dit apparaat afspelen. Ook wordt het handsfree-adres niet gemeld, waardoor Android Auto telefonie uitgeschakeld laat en gesprekken op de telefoon blijven. Antwoorden van de assistent gebruiken hetzelfde instructiekanaal en zijn nog steeds hoorbaar.</string>
     <string name="hide_exit_button_label">Afsluitknop verbergen</string>
     <string name="hide_exit_button_summary">Vraag Android Auto om de terug-naar-auto-pijl in de statusbalk te verbergen.</string>
     <string name="hide_exit_button_help">Vraagt Android Auto om de terug-naar-auto-pijlknop bovenaan de balk niet te tonen (GAL 5.0+). Wordt bij de volgende verbinding toegepast.</string>
     <string name="device_specific_model_lynk_co">Lynk &amp; Co</string>
+    <string name="device_specific_model_tengshi">TS / Tengshi (com.ts.MainUI)</string>
+    <string name="device_specific_mainui_checking">MainUI-toegang controleren…</string>
+    <string name="device_specific_mainui_unavailable">MainUI-toegang is niet beschikbaar. De achteruitrijcamerafunctie is uitgeschakeld op dit apparaat.</string>
     <string name="device_specific_lynk_co_wifi">Wi-Fi voor deze headunit herstellen</string>
     <string name="device_specific_lynk_co_wifi_summary">Laat deze app werken met de interne Wi-Fi van de headunit.</string>
     <string name="device_specific_lynk_co_wifi_help">Alleen getest op Lynk &amp; Co 09.</string>
+    <string name="device_specific_tengshi_sound">Ontbrekend Android Auto-geluid herstellen</string>
+    <string name="device_specific_tengshi_sound_summary">Schakelt het geluid van de unit van de radio naar Android Auto.</string>
+    <string name="device_specific_tengshi_sound_help">Zet dit aan als Android Auto verbinding maakt maar je geen geluid hoort, of als de radio blijft spelen. Telkens als Android Auto opent, schakelt Open Headunit het geluid van de unit naar Android. Laat het uit als je via de eigen Bluetooth van de auto luistert.</string>
     <string name="carplay_native_wireless_listening">Draadloos: wachtend</string>
     <string name="carplay_native_wireless_connected">Draadloos: verbonden</string>
     <string name="carplay_native_wireless_bt_mac_hint">Draadloos: Bluetooth-MAC verborgen door Android — stel het Bluetooth-adres in bij Instellingen</string>

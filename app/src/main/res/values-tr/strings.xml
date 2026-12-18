@@ -853,6 +853,8 @@
     <string name="scan_with_wireless_helper">Bu QR Kodunu telefonunuzdaki Wireless Helper\'da bulunan QR Tarayıcıyı kullanarak tarayın.</string>
     <string name="share_hotspot_qr_error">Etkin Wi-Fi erişim noktasının kimlik bilgileri alınamadı. Lütfen erişim noktasının ve Konum özelliğinin açık olduğundan emin olun.</string>
     <string name="carplay_box_title">CarPlay kutusu (deneysel)</string>
+    <string name="carplay_box_plug_phone">iPhone\'unuzu CarPlay kutusuna takın</string>
+    <string name="carplay_box_bt_name">Ya da telefonunuzu Bluetooth ile %1$s cihazına eşleyin</string>
     <string name="carplay_box_description">Takılı CarPlay kutusunu açar. Bu uygulamayı açık tutun. iPhone ile test edilmedi.</string>
     <string name="carplay_native_header">Yerel CarPlay (deneysel)</string>
     <string name="carplay_native_title">USB üzerinden yerel CarPlay</string>
@@ -1371,6 +1373,7 @@
     <string name="connection_issue_banner_video_link_too_slow">Wi-Fi bağlantısı video için çok yavaştı, bu yüzden uygulama telefondan en fazla 720p ve 30 FPS\'ye kadar istiyor. Daha düşük bir çözünürlüğü kendiniz ayarlamak için dokunun. 5 GHz\'lik bir ağ da yardımcı olur.</string>
     <string name="connection_issue_banner_five_ghz_channel_refused">Bu ünite seçtiğiniz 5 GHz kanalını kullanmak istemedi ve bazı telefonların göremediği bir kanal seçti. Wi-Fi Direct\'i her yerde çalışan 2,4 GHz\'e geçirmek için dokunun.</string>
     <string name="connection_issue_banner_headunit_server_deaf">Telefonunuzdaki Android Auto ana ünite sunucusu yanıt vermeyi bıraktı. Telefonda, Android Auto geliştirici ayarlarından sunucuyu durdurup yeniden başlatın.</string>
+    <string name="connection_issue_banner_aa_projection_role">Bu cihazdaki Android Auto, Android 13 ve sonrasının gerektirdiği araç yansıtma rolüne sahip değil; bu yüzden Bağımsız Mod bağlandığında durur. Bağımsız Mod yalnızca Android Auto\'nun bu role sahip bir sistem uygulaması olduğu cihazlarda çalışır.</string>
     <string name="connection_issue_banner_hands_free_held">Başka bir cihaz, Android Auto\'nun ihtiyaç duyduğu eller serbest bağlantısını kullanıyor. O cihazın bağlantısını kesin, bu ünite tekrar deneyecek.</string>
     <string name="connection_issue_banner_dismiss">Kapat</string>
     <string name="auto_connect_pill_cancel">Bağlanmayı durdur</string>
@@ -1579,6 +1582,7 @@
     <string name="device_specific_model_adayo_haval">Adayo (Haval)</string>
     <string name="device_specific_pause_projection_reverse">Geri viteste Android Auto yansıtmasını duraklat</string>
     <string name="device_specific_pause_projection_reverse_summary">Araç geri viteste iken Android Auto\'yu duraklat.</string>
+    <string name="device_specific_pause_projection_reverse_tengshi_help">Araç geri vitesteyken Android Auto arka kameranın arkasında kalır ve sonrasında geri gelir. Bu düzeltme ana ünitenin MainUI hizmetini gerektirir.</string>
     <string name="device_specific_pause_projection_reverse_help">Araç geri viteste olduğu sürece uygulama, arka kamera görünebilsin diye Android Auto video odağını bırakır. Geri vites bitince yansıtma geri gelir. Uygulama vitesi ünitenin MCU\'sundan okur; bu yüzden düzeltme yalnızca uygulamanın MCU\'ya erişebildiği yerlerde çalışır.</string>
     <string name="pref_enable_floating_button_title">Kayan Başlatıcı Düğmesi</string>
     <string name="pref_enable_floating_button_summary">Open Headunit\'e dönmek için bir düğme gösterir.</string>
@@ -2013,13 +2017,21 @@
     <string name="home_hotspot_not_found">WiFi’ye bağlanılamadı. Telefonun erişim noktası açık mı?</string>
     <string name="home_wifi_hotspot_hint">Telefonun erişim noktası açık mı?</string>
     <string name="home_wifi_off_hint">Bağlanmak için açın</string>
+    <string name="maps_audio_only_summary">Yalnızca navigasyon sesli yönlendirmesi: bu birimde müzik ve arama yok.</string>
+    <string name="maps_audio_only_description">Yönlendirme ve sistem sesi kanallarını duyurur, medya kanalını duyurmaz; bu yüzden telefon müzik göndermez ve hiçbir medya uygulaması bu birimde çalamaz. Eller serbest adresi de duyurulmaz, böylece Android Auto telefon işlevini devre dışı bırakır ve aramalar telefonda kalır. Asistan yanıtları aynı yönlendirme kanalını kullandığı için duyulmaya devam eder.</string>
     <string name="hide_exit_button_label">Çıkış düğmesini gizle</string>
     <string name="hide_exit_button_summary">Android Auto\'dan durum çubuğundaki araca dönüş okunu gizlemesini iste.</string>
     <string name="hide_exit_button_help">Android Auto\'dan çubuğun üstündeki araca dönüş ok düğmesini göstermemesini ister (GAL 5.0+). Sonraki bağlantıda geçerli olur.</string>
     <string name="device_specific_model_lynk_co">Lynk &amp; Co</string>
+    <string name="device_specific_model_tengshi">TS / Tengshi (com.ts.MainUI)</string>
+    <string name="device_specific_mainui_checking">MainUI erişimi denetleniyor…</string>
+    <string name="device_specific_mainui_unavailable">MainUI erişimi kullanılamıyor. Geri görüş kamerası işlevi bu cihazda devre dışı.</string>
     <string name="device_specific_lynk_co_wifi">Bu ana ünite için Wi-Fi\'ı düzelt</string>
     <string name="device_specific_lynk_co_wifi_summary">Bu uygulamanın ana ünitenin dahili Wi-Fi\'ı ile çalışmasını sağlar.</string>
     <string name="device_specific_lynk_co_wifi_help">Yalnızca Lynk &amp; Co 09 üzerinde test edildi.</string>
+    <string name="device_specific_tengshi_sound">Android Auto\'dan ses gelmemesini düzelt</string>
+    <string name="device_specific_tengshi_sound_summary">Ünitenin sesini radyodan Android Auto\'ya geçirir.</string>
+    <string name="device_specific_tengshi_sound_help">Android Auto bağlandığı hâlde ses gelmiyorsa veya radyo çalmaya devam ediyorsa açın. Android Auto her açıldığında Open Headunit ünitenin sesini Android\'e geçirir. Aracın kendi Bluetooth\'u üzerinden dinliyorsanız kapalı bırakın.</string>
     <string name="carplay_native_wireless_listening">Kablosuz: dinleniyor</string>
     <string name="carplay_native_wireless_connected">Kablosuz: bağlı</string>
     <string name="carplay_native_wireless_bt_mac_hint">Kablosuz: Bluetooth MAC Android tarafından gizleniyor — Ayarlar\'da Bluetooth Adresini girin</string>

@@ -919,6 +919,8 @@
     <string name="scan_with_wireless_helper">Olvassa be ezt a QR-kódot a telefonján lévő Wireless Helper QR-olvasójával.</string>
     <string name="share_hotspot_qr_error">Nem sikerült lekérni az aktív Wi-Fi hotspot adatait. Ellenőrizze, hogy a hotspot be van kapcsolva, és a helymeghatározás engedélyezett.</string>
     <string name="carplay_box_title">CarPlay-doboz (kísérleti)</string>
+    <string name="carplay_box_plug_phone">Csatlakoztasd az iPhone-t a CarPlay-dobozhoz</string>
+    <string name="carplay_box_bt_name">Vagy párosítsd a telefonodat Bluetoothon keresztül ezzel: %1$s</string>
     <string name="carplay_box_description">Megnyitja a csatlakoztatott CarPlay-dobozt. Tartsa nyitva ezt az alkalmazást. iPhone-nal nem tesztelték.</string>
     <string name="carplay_native_header">Natív CarPlay (kísérleti)</string>
     <string name="carplay_native_title">Natív CarPlay USB-n keresztül</string>
@@ -1374,6 +1376,7 @@
     <string name="connection_issue_banner_video_link_too_slow">A Wi-Fi-kapcsolat túl lassú volt a videóhoz, ezért az alkalmazás legfeljebb 720p-t és 30 FPS-t kér a telefontól. Érintse meg az alacsonyabb felbontás kézi beállításához. Az 5 GHz-es hálózat is segít.</string>
     <string name="connection_issue_banner_five_ghz_channel_refused">Az egység nem használta a kiválasztott 5 GHz-es csatornát, és olyat választott, amelyet egyes telefonok nem látnak. Érintse meg, hogy a Wi-Fi Direct 2,4 GHz-re álljon át, amely mindenhol működik.</string>
     <string name="connection_issue_banner_headunit_server_deaf">Az Android Auto fejegység-kiszolgálója a telefonon nem válaszol többé. A telefonon állítsa le, majd indítsa el újra az Android Auto fejlesztői beállításaiban.</string>
+    <string name="connection_issue_banner_aa_projection_role">Az Android Auto ezen az eszközön nem rendelkezik az autós kivetítés szerepkörével, amelyet az Android 13 és újabb verziók megkövetelnek, ezért leáll, amikor az Önálló mód csatlakozik. Az Önálló mód csak ott működik, ahol az Android Auto ezzel a szereppel rendelkező rendszeralkalmazás.</string>
     <string name="connection_issue_banner_hands_free_held">Egy másik eszköz használja az egység kihangosító kapcsolatát, amelyre az Android Autónak szüksége van. Válassza le azt az eszközt, és az egység újra megpróbálja.</string>
     <string name="connection_issue_banner_dismiss">Elvetés</string>
     <string name="auto_connect_pill_cancel">Csatlakozás leállítása</string>
@@ -1952,6 +1955,7 @@
     <string name="wifi_scan_summary_wifi_off">Hotspot használatakor a hagyományos Wi-Fi-nek kikapcsolva kell lennie</string>
     <string name="wifi_scan_title">Automatikus Wi-Fi-keresés szüneteltetése (Shizuku)</string>
     <string name="wifi_scan_wifi_settings">Wi-Fi beállítások megnyitása</string>
+    <string name="device_specific_pause_projection_reverse_tengshi_help">Az Android Auto a tolatókamera mögött marad, amíg a jármű hátramenetben van, utána visszatér. A javításhoz a fejegység MainUI szolgáltatása kell.</string>
     <string name="device_specific_pause_projection_reverse_help">Amíg a jármű hátramenetben van, az alkalmazás felszabadítja az Android Auto videófókuszát, hogy a tolatókamera megjelenhessen. Amikor a hátramenet véget ér, a vetítés visszatér. Az alkalmazás az egység MCU-jából olvassa a sebességfokozatot, ezért a javítás csak ott működik, ahol az alkalmazás eléri az MCU-t.</string>
 
     <!-- Bluetooth relay (ESP32) -->
@@ -2014,13 +2018,21 @@
     <string name="home_hotspot_not_found">Nincs Wi-Fi kapcsolat. Be van kapcsolva a telefon hotspotja?</string>
     <string name="home_wifi_hotspot_hint">Be van kapcsolva a telefon hotspotja?</string>
     <string name="home_wifi_off_hint">Kapcsold be a csatlakozáshoz</string>
+    <string name="maps_audio_only_summary">Csak navigációs útmutatás: zene és hívás nélkül ezen az egységen.</string>
+    <string name="maps_audio_only_description">Az útmutató- és rendszerhang-csatornát hirdeti meg, a médiacsatornát nem, így a telefon nem küld zenét, és médialejátszó nem szólal meg ezen az egységen. A kihangosító címet sem hirdeti meg, ezért az Android Auto a telefonálást letiltva hagyja, a hívások a telefonon maradnak. Az asszisztens válaszai ugyanazt az útmutatócsatornát használják, ezért továbbra is hallhatók.</string>
     <string name="hide_exit_button_label">Kilépés gomb elrejtése</string>
     <string name="hide_exit_button_summary">Az Android Auto megkérése a vissza az autóhoz nyíl elrejtésére.</string>
     <string name="hide_exit_button_help">Megkéri az Android Autót, hogy ne jelenítse meg a sáv tetején lévő vissza az autóhoz nyíl gombot (GAL 5.0+). A következő csatlakozástól érvényes.</string>
     <string name="device_specific_model_lynk_co">Lynk &amp; Co</string>
+    <string name="device_specific_model_tengshi">TS / Tengshi (com.ts.MainUI)</string>
+    <string name="device_specific_mainui_checking">MainUI-hozzáférés ellenőrzése…</string>
+    <string name="device_specific_mainui_unavailable">A MainUI-hozzáférés nem érhető el. A tolatókamera funkció le van tiltva ezen az eszközön.</string>
     <string name="device_specific_lynk_co_wifi">Wi-Fi javítása ehhez a fejegységhez</string>
     <string name="device_specific_lynk_co_wifi_summary">Lehetővé teszi, hogy az alkalmazás a fejegység belső Wi-Fi-jét használja.</string>
     <string name="device_specific_lynk_co_wifi_help">Csak Lynk &amp; Co 09 modellen tesztelve.</string>
+    <string name="device_specific_tengshi_sound">Hiányzó Android Auto-hang javítása</string>
+    <string name="device_specific_tengshi_sound_summary">Az egység hangját a rádióról az Android Autóra kapcsolja.</string>
+    <string name="device_specific_tengshi_sound_help">Kapcsolja be, ha az Android Auto csatlakozik, de nincs hang, vagy ha a rádió tovább szól. Az Android Auto minden megnyitásakor az Open Headunit az egység hangját az Androidra kapcsolja. Hagyja kikapcsolva, ha az autó saját Bluetooth-kapcsolatán hallgatja a hangot.</string>
     <string name="carplay_native_wireless_listening">Vezeték nélküli: figyelés</string>
     <string name="carplay_native_wireless_connected">Vezeték nélküli: csatlakoztatva</string>
     <string name="carplay_native_wireless_bt_mac_hint">Vezeték nélküli: az Android elrejti a Bluetooth MAC-et — add meg a Bluetooth-címet a Beállításokban</string>

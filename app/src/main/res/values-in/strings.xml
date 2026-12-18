@@ -769,6 +769,7 @@
     <string name="device_specific_model_adayo_haval">Adayo (Haval)</string>
     <string name="device_specific_pause_projection_reverse">Jeda proyeksi Android Auto saat gigi mundur aktif</string>
     <string name="device_specific_pause_projection_reverse_summary">Jeda Android Auto saat mobil dalam posisi Reverse.</string>
+    <string name="device_specific_pause_projection_reverse_tengshi_help">Android Auto tetap berada di belakang kamera belakang saat mobil dalam posisi Reverse dan kembali setelahnya. Perbaikan ini memerlukan layanan MainUI di head unit.</string>
     <string name="device_specific_pause_projection_reverse_help">Saat mobil dalam posisi Reverse, aplikasi melepas fokus video Android Auto agar kamera belakang bisa tampil. Saat Reverse berakhir, proyeksi kembali. Aplikasi membaca posisi gigi dari MCU unit, jadi perbaikan ini hanya bekerja jika aplikasi bisa menjangkau MCU.</string>
     <string name="pref_enable_car_launcher_title">Gunakan sebagai Peluncur Mobil</string>
     <string name="pref_enable_car_launcher_summary">Membuka aplikasi dengan tombol Home.</string>
@@ -1502,6 +1503,7 @@
     <string name="connection_issue_banner_video_link_too_slow">Tautan Wi-Fi terlalu lambat untuk video, jadi aplikasi meminta ponsel paling tinggi 720p pada 30 FPS. Ketuk untuk mengatur resolusi yang lebih rendah sendiri. Jaringan 5 GHz juga membantu.</string>
     <string name="connection_issue_banner_five_ghz_channel_refused">Unit ini tidak mau memakai saluran 5 GHz yang Anda pilih dan memilih saluran yang tidak terlihat oleh sebagian ponsel. Ketuk untuk beralih Wi-Fi Direct ke 2,4 GHz, yang berfungsi di mana saja.</string>
     <string name="connection_issue_banner_headunit_server_deaf">Server head unit Android Auto di ponsel Anda berhenti merespons. Di ponsel, hentikan lalu mulai lagi di setelan pengembang Android Auto.</string>
+    <string name="connection_issue_banner_aa_projection_role">Android Auto di perangkat ini tidak memiliki peran proyeksi mobil yang dibutuhkan Android 13 ke atas, sehingga berhenti saat Mode Mandiri terhubung. Mode Mandiri hanya berfungsi jika Android Auto adalah aplikasi sistem dengan peran ini.</string>
     <string name="connection_issue_banner_stale_endpoint">Ponsel Anda mencoba alamat jaringan lama untuk unit ini. Jika tidak terhubung, lupakan unit ini di Android Auto pada ponsel Anda, lalu hubungkan lagi.</string>
     <string name="connection_issue_banner_hands_free_held">Perangkat lain sedang memakai koneksi hands-free unit ini, yang dibutuhkan Android Auto. Putuskan perangkat itu, lalu unit ini akan mencoba lagi.</string>
     <string name="connection_issue_banner_hands_free_record_refused">Bluetooth unit ini menolak penyiapan hands-free yang dibutuhkan Android Auto, sehingga mode nirkabel mungkin tidak dapat dimulai. Kabel atau mode nirkabel lain tidak memerlukannya.</string>
@@ -1573,6 +1575,8 @@
     <string name="scan_with_wireless_helper">Pindai Kode QR ini menggunakan Pemindai QR di Wireless Helper pada ponsel Anda.</string>
     <string name="share_hotspot_qr_error">Tidak dapat mengambil kredensial hotspot Wi-Fi yang aktif. Pastikan hotspot Anda aktif dan Lokasi diaktifkan.</string>
     <string name="carplay_box_title">Kotak CarPlay (eksperimental)</string>
+    <string name="carplay_box_plug_phone">Colokkan iPhone Anda ke kotak CarPlay</string>
+    <string name="carplay_box_bt_name">Atau pasangkan ponsel Anda dengan %1$s melalui Bluetooth</string>
     <string name="carplay_box_description">Membuka kotak CarPlay yang terpasang. Biarkan aplikasi ini tetap terbuka. Belum diuji dengan iPhone.</string>
     <string name="carplay_native_header">CarPlay native (eksperimental)</string>
     <string name="carplay_native_title">CarPlay native lewat USB</string>
@@ -2065,13 +2069,21 @@
     <string name="home_hotspot_not_found">Tidak ada WiFi tersambung. Apakah hotspot ponsel menyala?</string>
     <string name="home_wifi_hotspot_hint">Apakah hotspot ponsel menyala?</string>
     <string name="home_wifi_off_hint">Nyalakan untuk terhubung</string>
+    <string name="maps_audio_only_summary">Hanya panduan navigasi: tanpa musik dan tanpa panggilan di unit ini.</string>
+    <string name="maps_audio_only_description">Mengumumkan kanal panduan dan suara sistem, tetapi bukan kanal media, sehingga ponsel tidak mengirim musik dan aplikasi media tidak dapat memutar di unit ini. Alamat hands-free juga tidak diumumkan, jadi Android Auto membiarkan teleponi nonaktif dan panggilan tetap di ponsel. Jawaban asisten memakai kanal panduan yang sama, jadi tetap terdengar.</string>
     <string name="hide_exit_button_label">Sembunyikan tombol keluar</string>
     <string name="hide_exit_button_summary">Minta Android Auto menyembunyikan panah kembali ke mobil di bilah status.</string>
     <string name="hide_exit_button_help">Meminta Android Auto untuk tidak menampilkan tombol panah kembali ke mobil di bagian atas bilah (GAL 5.0+). Berlaku pada koneksi berikutnya.</string>
     <string name="device_specific_model_lynk_co">Lynk &amp; Co</string>
+    <string name="device_specific_model_tengshi">TS / Tengshi (com.ts.MainUI)</string>
+    <string name="device_specific_mainui_checking">Memeriksa akses MainUI…</string>
+    <string name="device_specific_mainui_unavailable">Akses MainUI tidak tersedia. Fungsi kamera mundur dinonaktifkan di perangkat ini.</string>
     <string name="device_specific_lynk_co_wifi">Perbaiki Wi-Fi untuk head unit ini</string>
     <string name="device_specific_lynk_co_wifi_summary">Memungkinkan aplikasi ini bekerja dengan Wi-Fi internal head unit.</string>
     <string name="device_specific_lynk_co_wifi_help">Hanya diuji pada Lynk &amp; Co 09.</string>
+    <string name="device_specific_tengshi_sound">Perbaiki suara Android Auto yang hilang</string>
+    <string name="device_specific_tengshi_sound_summary">Mengalihkan suara unit dari radio ke Android Auto.</string>
+    <string name="device_specific_tengshi_sound_help">Aktifkan jika Android Auto terhubung tetapi tidak ada suara, atau jika radio tetap menyala. Setiap kali Android Auto dibuka, Open Headunit mengalihkan suara unit ke Android. Biarkan nonaktif jika Anda mendengarkan lewat Bluetooth bawaan mobil.</string>
     <string name="carplay_native_wireless_listening">Nirkabel: menunggu</string>
     <string name="carplay_native_wireless_connected">Nirkabel: terhubung</string>
     <string name="carplay_native_wireless_bt_mac_hint">Nirkabel: MAC Bluetooth disembunyikan Android — atur Alamat Bluetooth di Pengaturan</string>

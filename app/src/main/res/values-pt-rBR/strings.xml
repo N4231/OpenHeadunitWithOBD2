@@ -880,6 +880,8 @@
     <string name="scan_with_wireless_helper">Escaneie este código QR com o leitor de QR do Wireless Helper no seu telefone.</string>
     <string name="share_hotspot_qr_error">Não foi possível obter as credenciais do ponto de acesso Wi-Fi ativo. Verifique se o ponto de acesso e a localização estão ativados.</string>
     <string name="carplay_box_title">Caixa CarPlay (experimental)</string>
+    <string name="carplay_box_plug_phone">Conecte o iPhone à caixa CarPlay</string>
+    <string name="carplay_box_bt_name">Ou pareie o smartphone por Bluetooth com %1$s</string>
     <string name="carplay_box_description">Abre uma caixa CarPlay conectada. Mantenha este app aberto. Não testado com iPhone.</string>
     <string name="carplay_native_header">CarPlay nativo (experimental)</string>
     <string name="carplay_native_title">CarPlay nativo via USB</string>
@@ -1378,6 +1380,7 @@
     <string name="connection_issue_banner_video_link_too_slow">A conexão Wi-Fi estava lenta demais para o vídeo, então o app pede ao celular no máximo 720p a 30 FPS. Toque para definir manualmente uma resolução mais baixa. Uma rede de 5 GHz também ajuda.</string>
     <string name="connection_issue_banner_five_ghz_channel_refused">Esta unidade não usou o canal de 5 GHz escolhido e selecionou outro, que alguns celulares não conseguem ver. Toque para mudar o Wi-Fi Direct para 2,4 GHz, que funciona em qualquer celular.</string>
     <string name="connection_issue_banner_headunit_server_deaf">O servidor Headunit do Android Auto no celular parou de responder. No celular, pare-o e inicie-o de novo nas configurações do desenvolvedor do Android Auto.</string>
+    <string name="connection_issue_banner_aa_projection_role">O Android Auto neste dispositivo não tem a função de projeção veicular que o Android 13 ou superior exige, então ele para quando o modo autônomo se conecta. O modo autônomo só funciona onde o Android Auto é um app do sistema com essa função.</string>
     <string name="connection_issue_banner_hands_free_held">Outro dispositivo está usando a conexão de mãos livres desta unidade, da qual o Android Auto precisa. Desconecte esse dispositivo e a unidade tentará de novo.</string>
     <string name="connection_issue_banner_dismiss">Dispensar</string>
     <string name="auto_connect_pill_cancel">Parar a conexão</string>
@@ -1586,6 +1589,7 @@
     <string name="device_specific_model_adayo_haval">Adayo (Haval)</string>
     <string name="device_specific_pause_projection_reverse">Pausar a projeção do Android Auto ao engatar a ré</string>
     <string name="device_specific_pause_projection_reverse_summary">Pausa o Android Auto com o carro em marcha à ré.</string>
+    <string name="device_specific_pause_projection_reverse_tengshi_help">O Android Auto fica atrás da câmera traseira enquanto o carro está em marcha à ré e volta depois. A correção precisa do serviço MainUI da central multimídia.</string>
     <string name="device_specific_pause_projection_reverse_help">Enquanto o carro está em marcha à ré, o app libera o foco de vídeo do Android Auto para a câmera traseira aparecer. Quando a ré termina, a projeção volta. O app lê a marcha na MCU da unidade, então a correção só funciona onde o app acessa a MCU.</string>
     <string name="pref_enable_floating_button_title">Botão flutuante de tela inicial</string>
     <string name="pref_enable_floating_button_summary">Mostra um botão para voltar ao Open Headunit.</string>
@@ -2018,13 +2022,21 @@
     <string name="home_hotspot_not_found">Nenhum WiFi conectado. O hotspot do celular está ligado?</string>
     <string name="home_wifi_hotspot_hint">O hotspot do celular está ligado?</string>
     <string name="home_wifi_off_hint">Ligue-o para conectar</string>
+    <string name="maps_audio_only_summary">Somente instruções de navegação: sem música nem chamadas nesta unidade.</string>
+    <string name="maps_audio_only_description">Anuncia os canais de instruções e de sons do sistema, mas não o canal de mídia, então o telefone não envia música e nenhum app de mídia toca nesta unidade. Também não anuncia o endereço viva-voz, então o Android Auto mantém a telefonia desativada e as chamadas ficam no telefone. As respostas do assistente usam o mesmo canal de instruções e continuam audíveis.</string>
     <string name="hide_exit_button_label">Ocultar o botão de sair</string>
     <string name="hide_exit_button_summary">Pedir ao Android Auto para ocultar a seta de retorno ao carro.</string>
     <string name="hide_exit_button_help">Pede ao Android Auto para não exibir o botão de seta de retorno ao carro no topo da barra (GAL 5.0+). Aplica-se na próxima conexão.</string>
     <string name="device_specific_model_lynk_co">Lynk &amp; Co</string>
+    <string name="device_specific_model_tengshi">TS / Tengshi (com.ts.MainUI)</string>
+    <string name="device_specific_mainui_checking">Verificando o acesso ao MainUI…</string>
+    <string name="device_specific_mainui_unavailable">O acesso ao MainUI não está disponível. A função da câmera de ré está desativada neste dispositivo.</string>
     <string name="device_specific_lynk_co_wifi">Corrigir Wi-Fi para esta central</string>
     <string name="device_specific_lynk_co_wifi_summary">Permite que o app use o Wi-Fi interno da central multimídia.</string>
     <string name="device_specific_lynk_co_wifi_help">Testado apenas no Lynk &amp; Co 09.</string>
+    <string name="device_specific_tengshi_sound">Corrigir a falta de som do Android Auto</string>
+    <string name="device_specific_tengshi_sound_summary">Muda o som da unidade do rádio para o Android Auto.</string>
+    <string name="device_specific_tengshi_sound_help">Ative se o Android Auto conectar, mas não houver som, ou se o rádio continuar tocando. Sempre que o Android Auto abre, o Open Headunit muda o som da unidade para o Android. Deixe desativado se você ouve pelo Bluetooth do próprio carro.</string>
     <string name="carplay_native_wireless_listening">Sem fio: aguardando</string>
     <string name="carplay_native_wireless_connected">Sem fio: conectado</string>
     <string name="carplay_native_wireless_bt_mac_hint">Sem fio: MAC Bluetooth oculto pelo Android — defina o Endereço Bluetooth nas Configurações</string>
