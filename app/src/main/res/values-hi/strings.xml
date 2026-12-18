@@ -1501,6 +1501,7 @@
     <string name="connection_issue_banner_video_link_too_slow">वीडियो के लिए वाई-फ़ाई लिंक बहुत धीमा था, इसलिए ऐप फ़ोन से ज़्यादा से ज़्यादा 30 FPS पर 720p माँगता है। कम रिज़ॉल्यूशन खुद चुनने के लिए टैप करें। 5 GHz नेटवर्क भी मदद करता है।</string>
     <string name="connection_issue_banner_five_ghz_channel_refused">यह यूनिट आपके चुने 5 GHz चैनल पर नहीं चली और उसने ऐसा चैनल चुना जो कुछ फ़ोन नहीं देख पाते। वाई-फ़ाई डायरेक्ट को 2.4 GHz पर करने के लिए टैप करें, जो हर जगह चलता है।</string>
     <string name="connection_issue_banner_headunit_server_deaf">आपके फ़ोन पर Android Auto का हेड यूनिट सर्वर जवाब देना बंद कर चुका है। फ़ोन पर Android Auto की डेवलपर सेटिंग में उसे रोकें और फिर शुरू करें।</string>
+    <string name="connection_issue_banner_aa_projection_role">इस डिवाइस पर Android Auto के पास कार प्रोजेक्शन की भूमिका नहीं है, जो Android 13 और उसके बाद के वर्शन के लिए ज़रूरी है। इसलिए सेल्फ़ मोड के कनेक्ट होते ही वह बंद हो जाता है। सेल्फ़ मोड सिर्फ़ वहीं काम करता है जहाँ Android Auto इस भूमिका वाला सिस्टम ऐप है।</string>
     <string name="connection_issue_banner_stale_endpoint">आपका फ़ोन इस यूनिट का पुराना नेटवर्क पता आज़मा रहा है। अगर कनेक्ट न हो, तो फ़ोन पर Android Auto में इस यूनिट को भूल जाएं और फिर से कनेक्ट करें।</string>
     <string name="connection_issue_banner_hands_free_held">कोई दूसरा डिवाइस इस यूनिट का हैंड्स-फ़्री कनेक्शन इस्तेमाल कर रहा है, जो Android Auto के लिए ज़रूरी है। उस डिवाइस को डिसकनेक्ट करें, यूनिट फिर कोशिश करेगी।</string>
     <string name="connection_issue_banner_hands_free_record_refused">इस यूनिट के ब्लूटूथ ने वह हैंड्स-फ़्री सेटअप नहीं माना जो Android Auto को चाहिए, इसलिए वायरलेस शुरू नहीं हो सकता। केबल या दूसरे वायरलेस मोड में इसकी ज़रूरत नहीं पड़ती।</string>
@@ -1572,6 +1573,8 @@
     <string name="scan_with_wireless_helper">अपने फ़ोन पर Wireless Helper में QR स्कैनर का उपयोग करके इस QR कोड को स्कैन करें।</string>
     <string name="share_hotspot_qr_error">चालू वाई-फ़ाई हॉटस्पॉट की जानकारी नहीं मिल सकी। पक्का करें कि हॉटस्पॉट और जगह की जानकारी चालू हैं।</string>
     <string name="carplay_box_title">CarPlay बॉक्स (प्रायोगिक)</string>
+    <string name="carplay_box_plug_phone">अपने iPhone को CarPlay बॉक्स से कनेक्ट करें</string>
+    <string name="carplay_box_bt_name">या अपने फ़ोन को Bluetooth से %1$s के साथ पेयर करें</string>
     <string name="carplay_box_description">प्लग किए गए CarPlay बॉक्स को खोलता है। इस ऐप को खुला रखें। iPhone के साथ परीक्षण नहीं किया गया।</string>
     <string name="carplay_native_header">नेटिव CarPlay (प्रायोगिक)</string>
     <string name="carplay_native_title">USB पर नेटिव CarPlay</string>
@@ -2002,6 +2005,7 @@
     <string name="wifi_scan_summary_wifi_off">हॉटस्पॉट इस्तेमाल करते समय सामान्य वाई-फ़ाई बंद होना चाहिए</string>
     <string name="wifi_scan_title">वाई-फ़ाई की अपने आप होने वाली खोज रोकें (Shizuku)</string>
     <string name="wifi_scan_wifi_settings">वाई-फ़ाई सेटिंग खोलें</string>
+    <string name="device_specific_pause_projection_reverse_tengshi_help">कार के रिवर्स गियर में रहने तक Android Auto रियर कैमरे के पीछे रहता है और उसके बाद लौट आता है। इस सुधार के लिए यूनिट की MainUI सेवा ज़रूरी है।</string>
     <string name="device_specific_pause_projection_reverse_help">जब कार रिवर्स गियर में होती है, ऐप Android Auto का वीडियो फ़ोकस छोड़ देता है ताकि रियर कैमरा दिख सके। रिवर्स खत्म होने पर प्रोजेक्शन लौट आता है। ऐप गियर की जानकारी यूनिट के MCU से पढ़ता है, इसलिए यह फ़िक्स केवल वहीं चलता है जहाँ ऐप MCU तक पहुँच सके।</string>
 
     <!-- Bluetooth relay (ESP32) -->
@@ -2064,13 +2068,21 @@
     <string name="home_hotspot_not_found">कोई वाई-फ़ाई नहीं जुड़ा। क्या फ़ोन का हॉटस्पॉट चालू है?</string>
     <string name="home_wifi_hotspot_hint">क्या फ़ोन का हॉटस्पॉट चालू है?</string>
     <string name="home_wifi_off_hint">कनेक्ट करने के लिए इसे चालू करें</string>
+    <string name="maps_audio_only_summary">केवल नेविगेशन मार्गदर्शन: इस यूनिट पर कोई संगीत या कॉल नहीं।</string>
+    <string name="maps_audio_only_description">मार्गदर्शन और सिस्टम-ध्वनि चैनल घोषित करता है, मीडिया चैनल नहीं, इसलिए फ़ोन कोई संगीत नहीं भेजता और कोई मीडिया ऐप इस यूनिट पर नहीं चल सकता। हैंड्स-फ़्री पता भी नहीं भेजा जाता, इसलिए Android Auto टेलीफ़ोनी बंद रखता है और कॉल फ़ोन पर ही रहती हैं। सहायक के उत्तर उसी मार्गदर्शन चैनल का उपयोग करते हैं, इसलिए वे अभी भी सुनाई देंगे।</string>
     <string name="hide_exit_button_label">एग्ज़िट बटन छिपाएं</string>
     <string name="hide_exit_button_summary">Android Auto से स्टेटस बार में कार पर लौटने का तीर छिपाने को कहें।</string>
     <string name="hide_exit_button_help">Android Auto से रेल के शीर्ष पर कार पर लौटने का तीर बटन न दिखाने का अनुरोध करता है (GAL 5.0+)। अगले कनेक्शन पर लागू होता है।</string>
     <string name="device_specific_model_lynk_co">Lynk &amp; Co</string>
+    <string name="device_specific_model_tengshi">TS / Tengshi (com.ts.MainUI)</string>
+    <string name="device_specific_mainui_checking">MainUI एक्सेस की जाँच हो रही है…</string>
+    <string name="device_specific_mainui_unavailable">MainUI एक्सेस उपलब्ध नहीं है। इस डिवाइस पर रियर कैमरा सुविधा बंद है।</string>
     <string name="device_specific_lynk_co_wifi">इस हेड यूनिट के लिए Wi-Fi ठीक करें</string>
     <string name="device_specific_lynk_co_wifi_summary">इस ऐप को हेड यूनिट के आंतरिक Wi-Fi के साथ काम करने देता है।</string>
     <string name="device_specific_lynk_co_wifi_help">केवल Lynk &amp; Co 09 पर परीक्षण किया गया।</string>
+    <string name="device_specific_tengshi_sound">Android Auto की आवाज़ न आने की समस्या ठीक करें</string>
+    <string name="device_specific_tengshi_sound_summary">यूनिट की आवाज़ को रेडियो से Android Auto पर ले जाता है।</string>
+    <string name="device_specific_tengshi_sound_help">इसे तब चालू करें जब Android Auto कनेक्ट हो जाए पर आवाज़ न आए, या रेडियो बजता रहे। हर बार Android Auto खुलने पर, Open Headunit यूनिट की आवाज़ को Android पर ले जाता है। अगर आप कार के अपने Bluetooth से सुनते हैं, तो इसे बंद रखें।</string>
     <string name="carplay_native_wireless_listening">वायरलेस: प्रतीक्षा में</string>
     <string name="carplay_native_wireless_connected">वायरलेस: कनेक्टेड</string>
     <string name="carplay_native_wireless_bt_mac_hint">वायरलेस: Android द्वारा Bluetooth MAC छिपाया गया — सेटिंग्स में Bluetooth पता दर्ज करें</string>

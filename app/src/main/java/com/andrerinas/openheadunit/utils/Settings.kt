@@ -1732,6 +1732,15 @@ class Settings(private val context: Context) {
         get() = prefs.getBoolean("enable-audio-sink", true)
         set(value) { prefs.edit().putBoolean("enable-audio-sink", value).apply() }
 
+    // Make a session a map screen: keep guidance (and the system sounds Android Auto requires),
+    // drop the media sink so no music is sent, and withhold the hands-free address so Android Auto
+    // keeps telephony disabled and calls stay on the phone. Off leaves service discovery exactly
+    // as it was before this setting existed. See AudioSinkAnnouncementPolicy and
+    // BluetoothAnnouncePolicy for the two halves.
+    var mapsAudioOnly: Boolean
+        get() = prefs.getBoolean("maps-audio-only", false)
+        set(value) { prefs.edit().putBoolean("maps-audio-only", value).apply() }
+
     var staticAudioFocus: Boolean
         get() = prefs.getBoolean("static-audio-focus", false)
         set(value) { prefs.edit().putBoolean("static-audio-focus", value).apply() }
@@ -3211,6 +3220,19 @@ class Settings(private val context: Context) {
         get() = prefs.getLong("connection-issue-headunit-server-deaf", 0L)
         set(value) = prefs.edit().putLong("connection-issue-headunit-server-deaf", value).apply()
 
+    var connectionIssueAaProjectionRoleAtEpochMs: Long
+        get() = prefs.getLong("connection-issue-aa-projection-role", 0L)
+        set(value) = prefs.edit().putLong("connection-issue-aa-projection-role", value).apply()
+
+    /** Keyed to the Android Auto install and API level, so an update or upgrade forgets it. */
+    var selfModeFormedAaUpdateTime: Long
+        get() = prefs.getLong("self-mode-formed-aa-update-time", 0L)
+        set(value) = prefs.edit().putLong("self-mode-formed-aa-update-time", value).apply()
+
+    var selfModeFormedSdk: Int
+        get() = prefs.getInt("self-mode-formed-sdk", 0)
+        set(value) = prefs.edit().putInt("self-mode-formed-sdk", value).apply()
+
     /** Another device held this unit's hands-free link, so the woken phone could not have it. */
     var connectionIssueHandsFreeHeldAtEpochMs: Long
         get() = prefs.getLong("connection-issue-hands-free-held", 0L)
@@ -3387,5 +3409,11 @@ class Settings(private val context: Context) {
     var externalBtZjSocketTransport: Boolean
         get() = prefs.getBoolean("external-bt-zj-socket-transport", false)
         set(value) = prefs.edit().putBoolean("external-bt-zj-socket-transport", value).apply()
+
+    // Carry the Native AA handshake over Suding's sdsdk816 stack (/dev/rf_serial + /dev/socket/goc_rfcom).
+    // Off by default: the app also takes this route automatically when /dev/socket/goc_rfcom accepts a connect.
+    var externalBtSudingTransport: Boolean
+        get() = prefs.getBoolean("external-bt-suding-transport", false)
+        set(value) = prefs.edit().putBoolean("external-bt-suding-transport", value).apply()
 
 }

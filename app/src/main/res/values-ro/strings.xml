@@ -880,6 +880,8 @@
     <string name="scan_with_wireless_helper">Scanează acest cod QR folosind scanerul QR din Wireless Helper pe telefonul tău.</string>
     <string name="share_hotspot_qr_error">Nu s-au putut obține datele de autentificare ale hotspotului Wi-Fi activ. Asigură-te că hotspotul este pornit și că Locația este activată.</string>
     <string name="carplay_box_title">Cutie CarPlay (experimental)</string>
+    <string name="carplay_box_plug_phone">Conectați iPhone-ul la cutia CarPlay</string>
+    <string name="carplay_box_bt_name">Sau asociați telefonul prin Bluetooth cu %1$s</string>
     <string name="carplay_box_description">Deschide o cutie CarPlay conectată. Păstrați această aplicație deschisă. Netestat cu un iPhone.</string>
     <string name="carplay_native_header">CarPlay nativ (experimental)</string>
     <string name="carplay_native_title">CarPlay nativ prin USB</string>
@@ -1374,6 +1376,7 @@
     <string name="connection_issue_banner_video_link_too_slow">Legătura WiFi era prea lentă pentru video, așa că aplicația cere telefonului cel mult 720p la 30 FPS. Atingeți pentru a seta chiar dvs. o rezoluție mai mică. O rețea de 5 GHz ajută de asemenea.</string>
     <string name="connection_issue_banner_five_ghz_channel_refused">Această unitate nu a vrut să folosească canalul de 5 GHz ales de dvs. și a ales unul pe care unele telefoane nu îl văd. Atingeți pentru a comuta WiFi Direct pe 2,4 GHz, care funcționează peste tot.</string>
     <string name="connection_issue_banner_headunit_server_deaf">Serverul unității centrale Android Auto de pe telefonul dvs. a încetat să răspundă. Pe telefon, opriți-l și porniți-l din nou din setările pentru dezvoltatori Android Auto.</string>
+    <string name="connection_issue_banner_aa_projection_role">Android Auto de pe acest dispozitiv nu are rolul de proiecție auto cerut de Android 13 și versiunile ulterioare, așa că se oprește când se conectează Modul autonom. Modul autonom funcționează doar unde Android Auto este o aplicație de sistem cu acest rol.</string>
     <string name="connection_issue_banner_hands_free_held">Un alt dispozitiv folosește conexiunea hands-free a acestei unități, de care Android Auto are nevoie. Deconectați acel dispozitiv, iar această unitate va încerca din nou.</string>
     <string name="connection_issue_banner_dismiss">Închide</string>
     <string name="auto_connect_pill_cancel">Oprește conectarea</string>
@@ -1582,6 +1585,7 @@
     <string name="device_specific_model_adayo_haval">Adayo (Haval)</string>
     <string name="device_specific_pause_projection_reverse">Întrerupe proiecția Android Auto în marșarier</string>
     <string name="device_specific_pause_projection_reverse_summary">Pune Android Auto în pauză cât timp mașina este în marșarier.</string>
+    <string name="device_specific_pause_projection_reverse_tengshi_help">Android Auto rămâne în spatele camerei video cât timp mașina este în marșarier și revine după aceea. Remedierea necesită serviciul MainUI al unității.</string>
     <string name="device_specific_pause_projection_reverse_help">Cât timp mașina este în marșarier, aplicația eliberează focalizarea video Android Auto, ca să se poată vedea camera de mers înapoi. Când marșarierul se termină, proiecția revine. Aplicația citește treapta de viteză de la MCU-ul unității, deci remedierea funcționează doar unde aplicația poate accesa MCU-ul.</string>
     <string name="pref_enable_floating_button_title">Buton plutitor lansator</string>
     <string name="pref_enable_floating_button_summary">Afișează un buton pentru revenirea la Open Headunit.</string>
@@ -2016,13 +2020,21 @@
     <string name="home_hotspot_not_found">Niciun WiFi conectat. Este pornit hotspotul telefonului?</string>
     <string name="home_wifi_hotspot_hint">Este pornit hotspotul telefonului?</string>
     <string name="home_wifi_off_hint">Pornește-l pentru conectare</string>
+    <string name="maps_audio_only_summary">Doar indicații de navigare: fără muzică și fără apeluri pe această unitate.</string>
+    <string name="maps_audio_only_description">Anunță canalele pentru indicații și sunete de sistem, dar nu canalul media, așa că telefonul nu trimite muzică și nicio aplicație media nu poate reda pe această unitate. De asemenea, nu anunță adresa hands-free, astfel încât Android Auto lasă telefonarea dezactivată și apelurile rămân pe telefon. Răspunsurile asistentului folosesc același canal de indicații și rămân audibile.</string>
     <string name="hide_exit_button_label">Ascunde butonul de ieșire</string>
     <string name="hide_exit_button_summary">Cere Android Auto să ascundă săgeata de revenire la mașină.</string>
     <string name="hide_exit_button_help">Cere Android Auto să nu afișeze butonul cu săgeata de revenire la mașină în partea de sus a barei (GAL 5.0+). Se aplică la următoarea conectare.</string>
     <string name="device_specific_model_lynk_co">Lynk &amp; Co</string>
+    <string name="device_specific_model_tengshi">TS / Tengshi (com.ts.MainUI)</string>
+    <string name="device_specific_mainui_checking">Se verifică accesul la MainUI…</string>
+    <string name="device_specific_mainui_unavailable">Accesul la MainUI nu este disponibil. Funcția camerei de mers înapoi este dezactivată pe acest dispozitiv.</string>
     <string name="device_specific_lynk_co_wifi">Repară Wi-Fi pentru această unitate</string>
     <string name="device_specific_lynk_co_wifi_summary">Permite aplicației să folosească Wi-Fi-ul intern al unității.</string>
     <string name="device_specific_lynk_co_wifi_help">Testat doar pe Lynk &amp; Co 09.</string>
+    <string name="device_specific_tengshi_sound">Remediază lipsa sunetului Android Auto</string>
+    <string name="device_specific_tengshi_sound_summary">Comută sunetul unității de la radio la Android Auto.</string>
+    <string name="device_specific_tengshi_sound_help">Activează opțiunea dacă Android Auto se conectează, dar nu auzi niciun sunet, sau dacă radioul continuă să cânte. La fiecare deschidere a Android Auto, Open Headunit comută sunetul unității pe Android. Las-o dezactivată dacă asculți prin Bluetooth-ul propriu al mașinii.</string>
     <string name="carplay_native_wireless_listening">Wireless: în așteptare</string>
     <string name="carplay_native_wireless_connected">Wireless: conectat</string>
     <string name="carplay_native_wireless_bt_mac_hint">Wireless: adresa MAC Bluetooth este ascunsă de Android — setează Adresa Bluetooth în Setări</string>

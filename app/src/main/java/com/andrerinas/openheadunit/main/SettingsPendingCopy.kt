@@ -37,6 +37,7 @@ class SettingsPendingCopy {
     var bluetoothAddress: String? = null
     var bluetoothAnnounceSkip: Boolean? = null
     var enableAudioSink: Boolean? = null
+    var mapsAudioOnly: Boolean? = null
     var staticAudioFocus: Boolean? = null
     var playbackFocusMode: PlaybackFocusPolicy.Mode? = null
     var useAacAudio: Boolean? = null
@@ -80,6 +81,7 @@ class SettingsPendingCopy {
     var externalBtZbtTransport: Boolean? = null
     var externalBtBlinkTransport: Boolean? = null
     var externalBtZjSocketTransport: Boolean? = null
+    var externalBtSudingTransport: Boolean? = null
     var nativeApTransport: NativeStrategy? = null
     var nativeDriverSelectionMode: NativeDriverSelectionPolicy.Mode? = null
     var nativeDriverSelectionTimeout: Int? = null
@@ -148,6 +150,7 @@ class SettingsPendingCopy {
         bluetoothAddress = settings.bluetoothAddress
         bluetoothAnnounceSkip = BluetoothAnnouncePolicy.isSkip(settings.bluetoothAnnounceMode)
         enableAudioSink = settings.enableAudioSink
+        mapsAudioOnly = settings.mapsAudioOnly
         staticAudioFocus = settings.staticAudioFocus
         playbackFocusMode = settings.playbackFocusMode
         useAacAudio = settings.useAacAudio
@@ -191,6 +194,7 @@ class SettingsPendingCopy {
         externalBtZbtTransport = settings.externalBtZbtTransport
         externalBtBlinkTransport = settings.externalBtBlinkTransport
         externalBtZjSocketTransport = settings.externalBtZjSocketTransport
+        externalBtSudingTransport = settings.externalBtSudingTransport
         nativeApTransport = settings.nativeApStrategy
         nativeDriverSelectionMode = settings.nativeDriverSelectionMode
         nativeDriverSelectionTimeout = settings.nativeDriverSelectionTimeoutSec
@@ -267,6 +271,7 @@ class SettingsPendingCopy {
         bluetoothAddress != settings.bluetoothAddress ||
         bluetoothAnnounceSkip != BluetoothAnnouncePolicy.isSkip(settings.bluetoothAnnounceMode) ||
         enableAudioSink != settings.enableAudioSink ||
+        mapsAudioOnly != settings.mapsAudioOnly ||
         staticAudioFocus != settings.staticAudioFocus ||
         playbackFocusMode != settings.playbackFocusMode ||
         useAacAudio != settings.useAacAudio ||
@@ -308,6 +313,7 @@ class SettingsPendingCopy {
         externalBtZbtTransport != settings.externalBtZbtTransport ||
         externalBtBlinkTransport != settings.externalBtBlinkTransport ||
         externalBtZjSocketTransport != settings.externalBtZjSocketTransport ||
+        externalBtSudingTransport != settings.externalBtSudingTransport ||
         nativeApTransport != settings.nativeApStrategy ||
         nativeDriverSelectionMode != settings.nativeDriverSelectionMode ||
         nativeDriverSelectionTimeout != settings.nativeDriverSelectionTimeoutSec ||

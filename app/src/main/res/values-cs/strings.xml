@@ -879,6 +879,8 @@
     <string name="scan_with_wireless_helper">Naskenujte tento QR kód pomocí QR skeneru v aplikaci Wireless Helper na vašem telefonu.</string>
     <string name="share_hotspot_qr_error">Nepodařilo se načíst přihlašovací údaje k aktivnímu hotspotu Wi-Fi. Ujistěte se, že je hotspot zapnutý a jsou povoleny služby určování polohy.</string>
     <string name="carplay_box_title">Box CarPlay (experimentální)</string>
+    <string name="carplay_box_plug_phone">Připojte iPhone k boxu CarPlay</string>
+    <string name="carplay_box_bt_name">Nebo spárujte telefon přes Bluetooth s %1$s</string>
     <string name="carplay_box_description">Otevře připojený box CarPlay. Nechte aplikaci otevřenou. Nevyzkoušeno s iPhonem.</string>
     <string name="carplay_native_header">Nativní CarPlay (experimentální)</string>
     <string name="carplay_native_title">Nativní CarPlay přes USB</string>
@@ -1378,6 +1380,7 @@
     <string name="connection_issue_banner_video_link_too_slow">Spojení Wi-Fi bylo pro video příliš pomalé, proto aplikace žádá telefon nejvýše o 720p při 30 FPS. Klepnutím nastavte nižší rozlišení sami. Pomůže i síť 5 GHz.</string>
     <string name="connection_issue_banner_five_ghz_channel_refused">Tato jednotka odmítla použít vámi zvolený kanál 5 GHz a vybrala kanál, který některé telefony nevidí. Klepnutím přepněte Wi-Fi Direct na 2,4 GHz, které funguje všude.</string>
     <string name="connection_issue_banner_headunit_server_deaf">Server autorádia služby Android Auto ve vašem telefonu přestal odpovídat. V telefonu ho zastavte a znovu spusťte ve vývojářských nastaveních Android Auto.</string>
+    <string name="connection_issue_banner_aa_projection_role">Android Auto v tomto zařízení nemá roli promítání do auta, kterou vyžaduje Android 13 a novější, proto se při připojení samostatného režimu zastaví. Samostatný režim funguje jen tam, kde je Android Auto systémová aplikace s touto rolí.</string>
     <string name="connection_issue_banner_hands_free_held">Jiné zařízení používá handsfree připojení této jednotky, které Android Auto potřebuje. Odpojte to zařízení a tato jednotka to zkusí znovu.</string>
     <string name="connection_issue_banner_dismiss">Zavřít</string>
     <string name="auto_connect_pill_cancel">Zastavit připojování</string>
@@ -1956,6 +1959,7 @@
     <string name="wifi_scan_summary_wifi_off">Při použití hotspotu musí být běžné Wi-Fi vypnuté</string>
     <string name="wifi_scan_title">Pozastavit automatické vyhledávání Wi-Fi (Shizuku)</string>
     <string name="wifi_scan_wifi_settings">Otevřít nastavení Wi-Fi</string>
+    <string name="device_specific_pause_projection_reverse_tengshi_help">Android Auto zůstane za zadní kamerou, dokud vozidlo couvá, a pak se vrátí. Oprava vyžaduje službu MainUI autorádia.</string>
     <string name="device_specific_pause_projection_reverse_help">Dokud vozidlo couvá, aplikace uvolní video fokus Android Auto, aby se mohla zobrazit zadní kamera. Po skončení couvání se projekce vrátí. Aplikace čte zařazený rychlostní stupeň z MCU jednotky, takže oprava funguje jen tam, kde se aplikace k MCU dostane.</string>
 
     <!-- Bluetooth relay (ESP32) -->
@@ -2018,13 +2022,21 @@
     <string name="home_hotspot_not_found">Žádná Wi-Fi není připojena. Je hotspot telefonu zapnutý?</string>
     <string name="home_wifi_hotspot_hint">Je hotspot telefonu zapnutý?</string>
     <string name="home_wifi_off_hint">Zapněte ji pro připojení</string>
+    <string name="maps_audio_only_summary">Jen navigační pokyny: žádná hudba ani hovory na této jednotce.</string>
+    <string name="maps_audio_only_description">Ohlásí kanály pokynů a systémových zvuků, ale ne kanál médií, takže telefon neposílá hudbu a žádná média se přes tuto jednotku nepřehrají. Zároveň nezveřejní adresu hands-free, takže Android Auto ponechá telefonii vypnutou a hovory zůstanou v telefonu. Odpovědi asistenta sdílejí kanál pokynů, takže je stále uslyšíte.</string>
     <string name="hide_exit_button_label">Skrýt tlačítko ukončení</string>
     <string name="hide_exit_button_summary">Požádat Android Auto o skrytí šipky návratu do auta ve stavovém řádku.</string>
     <string name="hide_exit_button_help">Požádá Android Auto, aby nezobrazovalo tlačítko se šipkou návratu do auta v horní části lišty (GAL 5.0+). Platí od příštího připojení.</string>
     <string name="device_specific_model_lynk_co">Lynk &amp; Co</string>
+    <string name="device_specific_model_tengshi">TS / Tengshi (com.ts.MainUI)</string>
+    <string name="device_specific_mainui_checking">Kontrola přístupu k MainUI…</string>
+    <string name="device_specific_mainui_unavailable">Přístup k MainUI není k dispozici. Funkce zadní kamery je na tomto zařízení vypnutá.</string>
     <string name="device_specific_lynk_co_wifi">Opravit Wi-Fi pro tuto jednotku</string>
     <string name="device_specific_lynk_co_wifi_summary">Umožní aplikaci pracovat s interní Wi-Fi této jednotky.</string>
     <string name="device_specific_lynk_co_wifi_help">Testováno pouze na Lynk &amp; Co 09.</string>
+    <string name="device_specific_tengshi_sound">Opravit chybějící zvuk Android Auto</string>
+    <string name="device_specific_tengshi_sound_summary">Přepne zvuk jednotky z rádia na Android Auto.</string>
+    <string name="device_specific_tengshi_sound_help">Zapněte, pokud se Android Auto připojí, ale neslyšíte žádný zvuk, nebo pokud dál hraje rádio. Při každém otevření Android Auto přepne Open Headunit zvuk jednotky na Android. Nechte vypnuté, pokud posloucháte přes vlastní Bluetooth vozu.</string>
     <string name="carplay_native_wireless_listening">Bezdrátově: naslouchá</string>
     <string name="carplay_native_wireless_connected">Bezdrátově: připojeno</string>
     <string name="carplay_native_wireless_bt_mac_hint">Bezdrátově: Android skrývá Bluetooth MAC — zadejte adresu Bluetooth v nastavení</string>

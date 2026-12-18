@@ -879,6 +879,8 @@
     <string name="scan_with_wireless_helper">امسح رمز QR هذا باستخدام ماسح QR في Wireless Helper على هاتفك.</string>
     <string name="share_hotspot_qr_error">تعذر استرداد بيانات اعتماد نقطة اتصال Wi-Fi النشطة. يرجى التأكد من تشغيل نقطة الاتصال وتمكين الموقع.</string>
     <string name="carplay_box_title">صندوق CarPlay (تجريبي)</string>
+    <string name="carplay_box_plug_phone">وصّل iPhone بصندوق CarPlay</string>
+    <string name="carplay_box_bt_name">أو اقرن هاتفك عبر Bluetooth بـ %1$s</string>
     <string name="carplay_box_description">يفتح صندوق CarPlay الموصول. أبقِ هذا التطبيق مفتوحًا. لم يُختبر مع iPhone.</string>
     <string name="carplay_native_header">CarPlay الأصلي (تجريبي)</string>
     <string name="carplay_native_title">CarPlay الأصلي عبر USB</string>
@@ -1378,6 +1380,7 @@
     <string name="connection_issue_banner_video_link_too_slow">كانت وصلة WiFi أبطأ من أن تنقل الفيديو، لذا يطلب التطبيق من الهاتف 720p بحد أقصى بمعدل 30 FPS. انقر لتحديد دقة أقل بنفسك. تساعد شبكة 5 غيغاهرتز أيضًا.</string>
     <string name="connection_issue_banner_five_ghz_channel_refused">رفضت هذه الوحدة استخدام قناة 5 غيغاهرتز التي اخترتها واختارت قناة لا تراها بعض الهواتف. انقر لتحويل WiFi Direct إلى 2.4 غيغاهرتز، التي تعمل في كل مكان.</string>
     <string name="connection_issue_banner_headunit_server_deaf">توقف خادم الوحدة الرئيسية في Android Auto على هاتفك عن الاستجابة. على الهاتف، أوقفه ثم شغّله مرة أخرى في إعدادات المطوّرين الخاصة بـ Android Auto.</string>
+    <string name="connection_issue_banner_aa_projection_role">لا يملك Android Auto على هذا الجهاز دور إسقاط السيارة الذي يتطلبه Android 13 والإصدارات الأحدث، لذا يتوقف عند اتصال الوضع الذاتي. يعمل الوضع الذاتي فقط عندما يكون Android Auto تطبيق نظام يملك هذا الدور.</string>
     <string name="connection_issue_banner_hands_free_held">جهاز آخر يستخدم الاتصال الهاتفي الحر الخاص بهذه الوحدة، وهو اتصال يحتاجه Android Auto. افصل ذلك الجهاز وستعيد هذه الوحدة المحاولة.</string>
     <string name="connection_issue_banner_dismiss">تجاهل</string>
     <string name="auto_connect_pill_cancel">إيقاف الاتصال</string>
@@ -1957,6 +1960,7 @@
     <string name="wifi_scan_summary_wifi_off">يجب إيقاف Wi-Fi العادي عند استخدام نقطة الاتصال</string>
     <string name="wifi_scan_title">إيقاف البحث التلقائي عن Wi-Fi مؤقتًا (Shizuku)</string>
     <string name="wifi_scan_wifi_settings">فتح إعدادات Wi-Fi</string>
+    <string name="device_specific_pause_projection_reverse_tengshi_help">يبقى Android Auto خلف الكاميرا الخلفية أثناء وجود السيارة في وضع الرجوع للخلف ويعود بعدها. يحتاج هذا الإصلاح إلى خدمة MainUI في الوحدة.</string>
     <string name="device_specific_pause_projection_reverse_help">عندما تكون السيارة في وضع الرجوع للخلف، يحرر التطبيق تركيز الفيديو في Android Auto لتظهر كاميرا الرجوع. وعند انتهاء الرجوع تعود الشاشة المعروضة. يقرأ التطبيق ناقل الحركة من MCU الوحدة، لذا لا يعمل الإصلاح إلا حيث يصل التطبيق إلى MCU.</string>
 
     <!-- Bluetooth relay (ESP32) -->
@@ -2019,13 +2023,21 @@
     <string name="home_hotspot_not_found">لا توجد شبكة WiFi متصلة. هل نقطة اتصال الهاتف مفعّلة؟</string>
     <string name="home_wifi_hotspot_hint">هل نقطة اتصال الهاتف مفعّلة؟</string>
     <string name="home_wifi_off_hint">شغّله للاتصال</string>
+    <string name="maps_audio_only_summary">إرشادات الملاحة فقط: بلا موسيقى وبلا مكالمات على هذه الوحدة.</string>
+    <string name="maps_audio_only_description">يعلن قناتي الإرشاد وأصوات النظام دون قناة الوسائط، فلا يرسل الهاتف أي موسيقى ولا يمكن لأي تطبيق وسائط التشغيل عبر هذه الوحدة. كما يحجب عنوان البلوتوث الخاص بالاتصال الحر، فيُبقي Android Auto الاتصال الهاتفي معطلاً وتبقى المكالمات على الهاتف. ردود المساعد تستخدم قناة الإرشاد نفسها، لذا سيُسمع رد المساعد أيضًا.</string>
     <string name="hide_exit_button_label">إخفاء زر الخروج</string>
     <string name="hide_exit_button_summary">اطلب من Android Auto إخفاء سهم العودة إلى السيارة في شريط الحالة.</string>
     <string name="hide_exit_button_help">يطلب من Android Auto عدم إظهار زر سهم العودة إلى السيارة في أعلى الشريط (GAL 5.0+). يطبّق عند الاتصال التالي.</string>
     <string name="device_specific_model_lynk_co">Lynk &amp; Co</string>
+    <string name="device_specific_model_tengshi">TS / Tengshi (com.ts.MainUI)</string>
+    <string name="device_specific_mainui_checking">جارٍ التحقق من الوصول إلى MainUI…</string>
+    <string name="device_specific_mainui_unavailable">الوصول إلى MainUI غير متاح. وظيفة كاميرا الرجوع معطلة على هذا الجهاز.</string>
     <string name="device_specific_lynk_co_wifi">إصلاح Wi-Fi لهذه الوحدة الرئيسية</string>
     <string name="device_specific_lynk_co_wifi_summary">يتيح لهذا التطبيق العمل مع شبكة Wi-Fi الداخلية للوحدة.</string>
     <string name="device_specific_lynk_co_wifi_help">تم اختباره على Lynk &amp; Co 09 فقط.</string>
+    <string name="device_specific_tengshi_sound">إصلاح غياب صوت Android Auto</string>
+    <string name="device_specific_tengshi_sound_summary">يحوّل صوت الوحدة الرئيسية من الراديو إلى Android Auto.</string>
+    <string name="device_specific_tengshi_sound_help">شغّل هذا الخيار إذا اتصل Android Auto ولم تسمع أي صوت، أو إذا استمر الراديو في التشغيل. في كل مرة يُفتح فيها Android Auto، يحوّل Open Headunit صوت الوحدة الرئيسية إلى Android. اتركه متوقفًا إذا كنت تستمع عبر Bluetooth السيارة نفسها.</string>
     <string name="carplay_native_wireless_listening">لاسلكي: جاهز للاستقبال</string>
     <string name="carplay_native_wireless_connected">لاسلكي: متصل</string>
     <string name="carplay_native_wireless_bt_mac_hint">لاسلكي: عنوان Bluetooth MAC مخفي بواسطة Android — أدخل عنوان Bluetooth في الإعدادات</string>

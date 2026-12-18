@@ -907,6 +907,8 @@
     <string name="scan_with_wireless_helper">დაასკანირეთ ეს QR კოდი თქვენი ტელეფონის Wireless Helper აპის QR სკანერით.</string>
     <string name="share_hotspot_qr_error">ვერ მოხერხდა აქტიური Wi-Fi ჰოტსპოტის მონაცემების მიღება. გთხოვთ, დარწმუნდეთ, რომ ჰოტსპოტი ჩართულია და ლოკაცია (Location) აქტიურია.</string>
     <string name="carplay_box_title">CarPlay ბოქსი (ექსპერიმენტული)</string>
+    <string name="carplay_box_plug_phone">შეაერთეთ iPhone CarPlay ბოქსთან</string>
+    <string name="carplay_box_bt_name">ან დააწყვილეთ ტელეფონი %1$s-თან Bluetooth-ით</string>
     <string name="carplay_box_description">ხსნის მიერთებულ CarPlay ბოქსს. დატოვეთ ეს აპი ღია. iPhone-ზე გამოცდილი არ არის.</string>
     <string name="carplay_native_header">ნატიური CarPlay (ექსპერიმენტული)</string>
     <string name="carplay_native_title">ნატიური CarPlay USB-ით</string>
@@ -1359,6 +1361,7 @@
     <string name="connection_issue_banner_video_link_too_slow">WiFi კავშირი ვიდეოსთვის ძალიან ნელი იყო, ამიტომ აპი ტელეფონს მაქსიმუმ 720p-ს და 30 FPS-ს სთხოვს. შეეხეთ, რომ უფრო დაბალი გარჩევადობა თავად დააყენოთ. 5 გჰც ქსელიც დაგეხმარებათ.</string>
     <string name="connection_issue_banner_five_ghz_channel_refused">ამ მოწყობილობამ თქვენ მიერ არჩეული 5 გჰც არხი ვერ გამოიყენა და აირჩია ისეთი, რომელსაც ზოგი ტელეფონი ვერ ხედავს. შეეხეთ, რომ WiFi Direct 2.4 გჰც-ზე გადაერთოს, რომელიც ყველგან მუშაობს.</string>
     <string name="connection_issue_banner_headunit_server_deaf">თქვენს ტელეფონზე Android Auto-ს მაგნიტოლის სერვერმა პასუხის გაცემა შეწყვიტა. ტელეფონზე გააჩერეთ და ხელახლა გაუშვით ის Android Auto-ს დეველოპერის პარამეტრებში.</string>
+    <string name="connection_issue_banner_aa_projection_role">ამ მოწყობილობაზე Android Auto-ს არ აქვს Android 13-ისა და უფრო ახალი ვერსიებისთვის საჭირო მანქანის პროექციის როლი, ამიტომ ავტონომიური რეჟიმის დაკავშირებისას ჩერდება. ავტონომიური რეჟიმი მუშაობს მხოლოდ იქ, სადაც Android Auto სისტემური აპია ამ როლით.</string>
     <string name="connection_issue_banner_hands_free_held">სხვა მოწყობილობა იყენებს ამ მოწყობილობის ჰენდსფრის კავშირს, რომელიც Android Auto-ს სჭირდება. გათიშეთ ის მოწყობილობა და ეს მოწყობილობა კავშირს ხელახლა შეეცდება.</string>
     <string name="connection_issue_banner_dismiss">დახურვა</string>
     <string name="auto_connect_pill_cancel">დაკავშირების შეწყვეტა</string>
@@ -1567,6 +1570,7 @@
     <string name="device_specific_model_adayo_haval">Adayo (Haval)</string>
     <string name="device_specific_pause_projection_reverse">Android Auto-ს პროექციის შეჩერება უკუსვლისას</string>
     <string name="device_specific_pause_projection_reverse_summary">აჩერებს Android Auto-ს, სანამ ავტომობილი უკანა სვლაზეა.</string>
+    <string name="device_specific_pause_projection_reverse_tengshi_help">სანამ ავტომობილი უკანა სვლაზეა, Android Auto უკანა კამერის უკან რჩება და შემდეგ ბრუნდება. ამ გასწორებას მოწყობილობის MainUI სერვისი სჭირდება.</string>
     <string name="device_specific_pause_projection_reverse_help">სანამ ავტომობილი უკანა სვლაზეა, აპი უშვებს Android Auto-ს ვიდეოფოკუსს, რათა უკანა კამერამ გამოჩენა შეძლოს. უკანა სვლის დასრულებისას პროექცია ბრუნდება. აპი სვლას მოწყობილობის MCU-დან კითხულობს, ამიტომ გამოსწორება მხოლოდ იქ მუშაობს, სადაც აპს MCU-სთან წვდომა აქვს.</string>
     <string name="pref_enable_floating_button_title">მცურავი ღილაკი</string>
     <string name="pref_enable_floating_button_summary">აჩვენებს ღილაკს Open Headunit-ზე დასაბრუნებლად.</string>
@@ -1999,13 +2003,21 @@
     <string name="home_hotspot_not_found">WiFi არ არის დაკავშირებული. ჩართულია ტელეფონის ჰოტსპოტი?</string>
     <string name="home_wifi_hotspot_hint">ჩართულია ტელეფონის ჰოტსპოტი?</string>
     <string name="home_wifi_off_hint">ჩართეთ დასაკავშირებლად</string>
+    <string name="maps_audio_only_summary">მხოლოდ ნავიგაციის მითითებები: ამ მოწყობილობაზე მუსიკა და ზარები არ იქნება.</string>
+    <string name="maps_audio_only_description">აცხადებს მითითებებისა და სისტემური ბგერების არხებს, მაგრამ არა მედია არხს, ამიტომ ტელეფონი მუსიკას არ აგზავნის და ვერცერთი მედია აპი ვერ დაუკრავს ამ მოწყობილობაზე. ასევე არ ცხადდება hands-free მისამართი, ამიტომ Android Auto ტელეფონიას გამორთულს ტოვებს და ზარები ტელეფონზე რჩება. ასისტენტის პასუხები იმავე მითითებების არხს იყენებს, ამიტომ ისინი მაინც ისმის.</string>
     <string name="hide_exit_button_label">გასვლის ღილაკის დამალვა</string>
     <string name="hide_exit_button_summary">სთხოვეთ Android Auto-ს დამალოს მანქანაში დაბრუნების ისარი.</string>
     <string name="hide_exit_button_help">სთხოვს Android Auto-ს არ აჩვენოს მანქანაში დაბრუნების ისრის ღილაკი პანელის ზედა ნაწილში (GAL 5.0+). ამოქმედდება შემდეგი დაკავშირებისას.</string>
     <string name="device_specific_model_lynk_co">Lynk &amp; Co</string>
+    <string name="device_specific_model_tengshi">TS / Tengshi (com.ts.MainUI)</string>
+    <string name="device_specific_mainui_checking">მიმდინარეობს MainUI-ზე წვდომის შემოწმება…</string>
+    <string name="device_specific_mainui_unavailable">MainUI-ზე წვდომა შეუძლებელია. უკანა ხედვის კამერის ფუნქცია ამ მოწყობილობაზე გამორთულია.</string>
     <string name="device_specific_lynk_co_wifi">Wi-Fi-ს გასწორება ამ მოწყობილობისთვის</string>
     <string name="device_specific_lynk_co_wifi_summary">აპლიკაციას საშუალებას აძლევს გამოიყენოს მოწყობილობის შიდა Wi-Fi.</string>
     <string name="device_specific_lynk_co_wifi_help">შემოწმებულია მხოლოდ Lynk &amp; Co 09-ზე.</string>
+    <string name="device_specific_tengshi_sound">Android Auto-ს ხმის არარსებობის გასწორება</string>
+    <string name="device_specific_tengshi_sound_summary">მაგნიტოლის ხმას რადიოდან Android Auto-ზე გადართავს.</string>
+    <string name="device_specific_tengshi_sound_help">ჩართეთ, თუ Android Auto უკავშირდება, მაგრამ ხმა არ ისმის, ან თუ რადიო კვლავ უკრავს. Android Auto-ს ყოველ გახსნაზე Open Headunit მაგნიტოლის ხმას Android-ზე გადართავს. დატოვეთ გამორთული, თუ მანქანის საკუთარი Bluetooth-ით უსმენთ.</string>
     <string name="carplay_native_wireless_listening">უსადენო: მოლოდინში</string>
     <string name="carplay_native_wireless_connected">უსადენო: დაკავშირებულია</string>
     <string name="carplay_native_wireless_bt_mac_hint">უსადენო: Android მალავს Bluetooth MAC-ს — მიუთითეთ Bluetooth მისამართი პარამეტრებში</string>

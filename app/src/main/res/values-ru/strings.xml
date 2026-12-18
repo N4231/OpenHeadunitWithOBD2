@@ -908,6 +908,8 @@ Open Headunit предоставляется «как есть» без каки
     <string name="scan_with_wireless_helper">Отсканируйте этот QR-код с помощью сканера в приложении Wireless Helper на вашем телефоне.</string>
     <string name="share_hotspot_qr_error">Не удалось получить данные активной точки доступа Wi-Fi. Убедитесь, что точка доступа включена и геолокация разрешена.</string>
     <string name="carplay_box_title">Блок CarPlay (экспериментально)</string>
+    <string name="carplay_box_plug_phone">Подключите iPhone к блоку CarPlay</string>
+    <string name="carplay_box_bt_name">Или подключите телефон по Bluetooth к %1$s</string>
     <string name="carplay_box_description">Открывает подключённый блок CarPlay. Не закрывайте это приложение. Не проверено с iPhone.</string>
     <string name="carplay_native_header">Нативный CarPlay (экспериментально)</string>
     <string name="carplay_native_title">Нативный CarPlay через USB</string>
@@ -1402,6 +1404,7 @@ Open Headunit предоставляется «как есть» без каки
     <string name="connection_issue_banner_video_link_too_slow">Соединение WiFi было слишком медленным для видео, поэтому приложение запрашивает у телефона не более 720p при 30 FPS. Нажмите, чтобы самостоятельно задать более низкое разрешение. Сеть 5 ГГц тоже помогает.</string>
     <string name="connection_issue_banner_five_ghz_channel_refused">Это устройство отказалось использовать выбранный вами канал 5 ГГц и выбрало канал, который не видят некоторые телефоны. Нажмите, чтобы переключить WiFi Direct на 2,4 ГГц, который работает везде.</string>
     <string name="connection_issue_banner_headunit_server_deaf">Сервер головного устройства Android Auto на вашем телефоне перестал отвечать. На телефоне остановите его и запустите снова в настройках разработчика Android Auto.</string>
+    <string name="connection_issue_banner_aa_projection_role">У Android Auto на этом устройстве нет роли проекции на автомобиль, которая нужна для Android 13 и выше, поэтому он останавливается при подключении автономного режима. Автономный режим работает только там, где Android Auto является системным приложением с этой ролью.</string>
     <string name="connection_issue_banner_hands_free_held">Громкую связь этого устройства, которая нужна Android Auto, использует другое устройство. Отключите его, и устройство повторит попытку.</string>
     <string name="connection_issue_banner_dismiss">Закрыть</string>
     <string name="auto_connect_pill_cancel">Остановить подключение</string>
@@ -1609,11 +1612,18 @@ Open Headunit предоставляется «как есть» без каки
     <string name="device_specific_model_none">Не выбрана</string>
     <string name="device_specific_model_adayo_haval">Adayo (Haval)</string>
     <string name="device_specific_model_lynk_co">Lynk &amp; Co</string>
+    <string name="device_specific_model_tengshi">TS / Tengshi (com.ts.MainUI)</string>
+    <string name="device_specific_mainui_checking">Проверка доступа к MainUI…</string>
+    <string name="device_specific_mainui_unavailable">Нет доступа к MainUI. Функция камеры заднего вида на этом устройстве отключена.</string>
     <string name="device_specific_lynk_co_wifi">Исправить Wi-Fi для этого головного устройства</string>
     <string name="device_specific_lynk_co_wifi_summary">Позволяет этому приложению работать со встроенным в ГУ Wi-Fi.</string>
     <string name="device_specific_lynk_co_wifi_help">Проверено только на Lynk &amp; Co 09</string>
+    <string name="device_specific_tengshi_sound">Исправить отсутствие звука Android Auto</string>
+    <string name="device_specific_tengshi_sound_summary">Переключает звук устройства с радио на Android Auto.</string>
+    <string name="device_specific_tengshi_sound_help">Включите, если Android Auto подключается, но звука нет, или если радио продолжает играть. При каждом открытии Android Auto приложение Open Headunit переключает звук устройства на Android. Оставьте выключенным, если слушаете через собственный Bluetooth автомобиля.</string>
     <string name="device_specific_pause_projection_reverse">Приостанавливать проекцию Android Auto на задней передаче</string>
     <string name="device_specific_pause_projection_reverse_summary">Приостанавливать Android Auto при движении задним ходом.</string>
+    <string name="device_specific_pause_projection_reverse_tengshi_help">Android Auto остаётся за изображением камеры, пока автомобиль едет задним ходом, и возвращается после. Для этого исправления нужна служба MainUI в ГУ.</string>
     <string name="device_specific_pause_projection_reverse_help">Пока автомобиль едет задним ходом, приложение освобождает видеофокус Android Auto, чтобы показать камеру заднего вида. Когда задний ход заканчивается, проекция возвращается. Приложение считывает передачу с MCU устройства, поэтому исправление работает только там, где у приложения есть доступ к MCU.</string>
     <string name="pref_enable_floating_button_title">Плавающая кнопка запуска</string>
     <string name="pref_enable_floating_button_summary">Показывает кнопку для возврата в Open Headunit.</string>
@@ -2062,6 +2072,8 @@ Open Headunit предоставляется «как есть» без каки
     <string name="bg_color_green">Зелёный</string>
     <string name="bg_color_blue">Синий</string>
     <string name="bg_color_hex_hint">Цвет (#RRGGBB)</string>
+    <string name="maps_audio_only_summary">Только навигационные подсказки: без музыки и звонков на этом устройстве.</string>
+    <string name="maps_audio_only_description">Объявляет каналы подсказок и системных звуков, но не медиаканал, поэтому телефон не отправляет музыку и ни одно медиаприложение не играет на этом устройстве. Адрес громкой связи также не объявляется, поэтому Android Auto оставляет телефонию отключённой, а звонки остаются на телефоне. Ответы ассистента используют тот же канал подсказок и по-прежнему слышны.</string>
     <string name="hide_exit_button_label">Скрыть кнопку выхода</string>
     <string name="hide_exit_button_summary">Попросить Android Auto скрыть стрелку возврата к системе авто.</string>
     <string name="hide_exit_button_help">Просит Android Auto не показывать кнопку со стрелкой возврата в систему автомобиля вверху панели (GAL 5.0+). Применится при следующем подключении.</string>

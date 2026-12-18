@@ -769,6 +769,7 @@
     <string name="device_specific_model_adayo_haval">Adayo (Haval)</string>
     <string name="device_specific_pause_projection_reverse">หยุดการฉายภาพ Android Auto ชั่วคราวเมื่อเข้าเกียร์ถอยหลัง</string>
     <string name="device_specific_pause_projection_reverse_summary">หยุด Android Auto ชั่วคราวขณะรถอยู่ในเกียร์ถอย</string>
+    <string name="device_specific_pause_projection_reverse_tengshi_help">Android Auto จะอยู่หลังภาพกล้องหลังขณะที่รถอยู่ในเกียร์ถอย และกลับมาเมื่อเลิกถอย การแก้ไขนี้ต้องใช้บริการ MainUI ของอุปกรณ์</string>
     <string name="device_specific_pause_projection_reverse_help">ขณะที่รถอยู่ในเกียร์ถอย แอปจะปล่อยโฟกัสวิดีโอของ Android Auto เพื่อให้แสดงภาพกล้องหลังได้ เมื่อเลิกถอย การฉายภาพจะกลับมา แอปอ่านเกียร์จาก MCU ของอุปกรณ์ จึงใช้การแก้ไขนี้ได้เฉพาะที่แอปเข้าถึง MCU ได้</string>
     <string name="pref_enable_car_launcher_title">ใช้เป็น Car Launcher</string>
     <string name="pref_enable_car_launcher_summary">เปิดแอปด้วยปุ่มหน้าหลัก</string>
@@ -1502,6 +1503,7 @@
     <string name="connection_issue_banner_video_link_too_slow">ลิงก์ Wi-Fi ช้าเกินไปสำหรับวิดีโอ แอปจึงขอ 720p ที่ 30 FPS สูงสุดจากโทรศัพท์ แตะเพื่อตั้งความละเอียดที่ต่ำลงเอง เครือข่าย 5 GHz ก็ช่วยได้เช่นกัน</string>
     <string name="connection_issue_banner_five_ghz_channel_refused">ยูนิตนี้ไม่ใช้ช่องสัญญาณ 5 GHz ที่คุณเลือก และไปเลือกช่องที่โทรศัพท์บางรุ่นมองไม่เห็น แตะเพื่อเปลี่ยน Wi-Fi Direct เป็น 2.4 GHz ซึ่งใช้ได้กับทุกรุ่น</string>
     <string name="connection_issue_banner_headunit_server_deaf">เซิร์ฟเวอร์เฮดยูนิตของ Android Auto บนโทรศัพท์ของคุณหยุดตอบสนอง ให้หยุดแล้วเริ่มใหม่ในการตั้งค่านักพัฒนาซอฟต์แวร์ของ Android Auto บนโทรศัพท์</string>
+    <string name="connection_issue_banner_aa_projection_role">Android Auto บนอุปกรณ์นี้ไม่มีบทบาทการแสดงผลบนรถยนต์ที่ Android 13 ขึ้นไปต้องใช้ จึงหยุดทำงานเมื่อโหมดตนเองเชื่อมต่อ โหมดตนเองใช้ได้เฉพาะเมื่อ Android Auto เป็นแอประบบที่มีบทบาทนี้</string>
     <string name="connection_issue_banner_stale_endpoint">โทรศัพท์ของคุณกำลังใช้ที่อยู่เครือข่ายเก่าของยูนิตนี้ หากเชื่อมต่อไม่ได้ ให้ลบยูนิตนี้ออกใน Android Auto บนโทรศัพท์ แล้วเชื่อมต่อใหม่</string>
     <string name="connection_issue_banner_hands_free_held">มีอุปกรณ์อื่นใช้การเชื่อมต่อแฮนด์ฟรีของยูนิตนี้อยู่ ซึ่ง Android Auto ต้องใช้ ให้ยกเลิกการเชื่อมต่ออุปกรณ์นั้น แล้วยูนิตนี้จะลองอีกครั้ง</string>
     <string name="connection_issue_banner_hands_free_record_refused">บลูทูธของยูนิตนี้ปฏิเสธการตั้งค่าแฮนด์ฟรีที่ Android Auto ต้องใช้ ระบบไร้สายจึงอาจไม่เริ่มทำงาน หากใช้สายเคเบิลหรือโหมดไร้สายอื่นจะไม่ต้องใช้การตั้งค่านี้</string>
@@ -1573,6 +1575,8 @@
     <string name="scan_with_wireless_helper">สแกนรหัส QR นี้โดยใช้ตัวสแกน QR ใน Wireless Helper บนโทรศัพท์ของคุณ</string>
     <string name="share_hotspot_qr_error">ไม่สามารถดึงข้อมูลประจำตัวฮอตสปอต Wi-Fi ที่ใช้งานอยู่ได้ ตรวจสอบว่าเปิดฮอตสปอตและตำแหน่งแล้ว</string>
     <string name="carplay_box_title">กล่อง CarPlay (ทดลอง)</string>
+    <string name="carplay_box_plug_phone">เสียบ iPhone เข้ากับกล่อง CarPlay</string>
+    <string name="carplay_box_bt_name">หรือจับคู่โทรศัพท์กับ %1$s ผ่าน Bluetooth</string>
     <string name="carplay_box_description">เปิดกล่อง CarPlay ที่เสียบอยู่ เปิดแอปนี้ค้างไว้ ยังไม่ได้ทดสอบกับ iPhone</string>
     <string name="carplay_native_header">CarPlay แบบเนทีฟ (ทดลอง)</string>
     <string name="carplay_native_title">CarPlay แบบเนทีฟผ่าน USB</string>
@@ -2067,13 +2071,21 @@
     <string name="home_hotspot_not_found">ไม่ได้เชื่อมต่อ Wi-Fi ฮอตสปอตของโทรศัพท์เปิดอยู่หรือไม่</string>
     <string name="home_wifi_hotspot_hint">ฮอตสปอตของโทรศัพท์เปิดอยู่หรือไม่</string>
     <string name="home_wifi_off_hint">เปิดเพื่อเชื่อมต่อ</string>
+    <string name="maps_audio_only_summary">เฉพาะคำแนะนำนำทาง: ไม่มีเพลงและไม่มีสายเรียกเข้าบนเครื่องนี้</string>
+    <string name="maps_audio_only_description">ประกาศช่องคำแนะนำและเสียงระบบ แต่ไม่ประกาศช่องสื่อ ดังนั้นโทรศัพท์จะไม่ส่งเพลงและแอปสื่อจะเล่นบนเครื่องนี้ไม่ได้ นอกจากนี้ยังไม่ประกาศที่อยู่แฮนด์ฟรี Android Auto จึงปิดการใช้งานโทรศัพท์และสายเรียกเข้าจะอยู่บนโทรศัพท์ คำตอบของผู้ช่วยใช้ช่องคำแนะนำเดียวกันจึงยังได้ยินอยู่</string>
     <string name="hide_exit_button_label">ซ่อนปุ่มออก</string>
     <string name="hide_exit_button_summary">ขอให้ Android Auto ซ่อนลูกศรกลับไปยังรถในแถบสถานะ</string>
     <string name="hide_exit_button_help">ขอให้ Android Auto ไม่แสดงปุ่มลูกศรกลับไปยังรถที่ด้านบนของแถบ (GAL 5.0+) มีผลในการเชื่อมต่อครั้งถัดไป</string>
     <string name="device_specific_model_lynk_co">Lynk &amp; Co</string>
+    <string name="device_specific_model_tengshi">TS / Tengshi (com.ts.MainUI)</string>
+    <string name="device_specific_mainui_checking">กำลังตรวจสอบการเข้าถึง MainUI…</string>
+    <string name="device_specific_mainui_unavailable">ไม่สามารถเข้าถึง MainUI ได้ ฟังก์ชันกล้องถอยหลังถูกปิดใช้งานบนอุปกรณ์นี้</string>
     <string name="device_specific_lynk_co_wifi">แก้ไข Wi-Fi สำหรับเฮดยูนิตนี้</string>
     <string name="device_specific_lynk_co_wifi_summary">อนุญาตให้แอปนี้ใช้งาน Wi-Fi ภายในของเฮดยูนิต</string>
     <string name="device_specific_lynk_co_wifi_help">ทดสอบบน Lynk &amp; Co 09 เท่านั้น</string>
+    <string name="device_specific_tengshi_sound">แก้ปัญหา Android Auto ไม่มีเสียง</string>
+    <string name="device_specific_tengshi_sound_summary">สลับเสียงของเฮดยูนิตจากวิทยุไปยัง Android Auto</string>
+    <string name="device_specific_tengshi_sound_help">เปิดใช้หาก Android Auto เชื่อมต่อแล้วแต่ไม่มีเสียง หรือวิทยุยังเล่นอยู่ ทุกครั้งที่ Android Auto เปิดขึ้น Open Headunit จะสลับเสียงของเฮดยูนิตไปยัง Android ปิดไว้หากคุณฟังผ่าน Bluetooth ของรถเอง</string>
     <string name="carplay_native_wireless_listening">ไร้สาย: กำลังรอการเชื่อมต่อ</string>
     <string name="carplay_native_wireless_connected">ไร้สาย: เชื่อมต่อแล้ว</string>
     <string name="carplay_native_wireless_bt_mac_hint">ไร้สาย: Android ซ่อน Bluetooth MAC — ตั้งค่าที่อยู่ Bluetooth ในการตั้งค่า</string>

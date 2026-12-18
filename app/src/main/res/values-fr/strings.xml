@@ -1238,6 +1238,8 @@
     <string name="scan_with_wireless_helper">Scannez ce code QR avec le scanner QR de Wireless Helper sur votre téléphone.</string>
     <string name="share_hotspot_qr_error">Impossible de récupérer les identifiants du point d\'accès Wi-Fi actif. Vérifiez que votre point d\'accès est activé et que la localisation est activée.</string>
     <string name="carplay_box_title">Boîtier CarPlay (expérimental)</string>
+    <string name="carplay_box_plug_phone">Branchez votre iPhone au boîtier CarPlay</string>
+    <string name="carplay_box_bt_name">Ou associez votre téléphone en Bluetooth à %1$s</string>
     <string name="carplay_box_description">Ouvre un boîtier CarPlay branché. Gardez cette application ouverte. Non testé avec un iPhone.</string>
     <string name="carplay_native_header">CarPlay natif (expérimental)</string>
     <string name="carplay_native_title">CarPlay natif via USB</string>
@@ -1430,6 +1432,7 @@
     <string name="connection_issue_banner_video_link_too_slow">La liaison Wi-Fi était trop lente pour la vidéo : l\'application demande donc au téléphone 720p à 30 i/s au maximum. Appuyez pour régler vous-même une résolution plus basse. Un réseau 5 GHz peut aussi aider.</string>
     <string name="connection_issue_banner_five_ghz_channel_refused">Cet appareil a refusé d\'utiliser le canal 5 GHz que vous avez choisi et en a pris un que certains téléphones ne voient pas. Appuyez pour passer le Wi-Fi Direct en 2,4 GHz, qui fonctionne partout.</string>
     <string name="connection_issue_banner_headunit_server_deaf">Le serveur autoradio d\'Android Auto sur votre téléphone ne répond plus. Sur le téléphone, arrêtez-le puis redémarrez-le dans les options pour les développeurs d\'Android Auto.</string>
+    <string name="connection_issue_banner_aa_projection_role">Android Auto n\'a pas, sur cet appareil, le rôle de projection automobile qu\'exige Android 13 ou version ultérieure. Il s\'arrête donc quand le mode autonome se connecte. Le mode autonome ne fonctionne que si Android Auto est une application système dotée de ce rôle.</string>
     <string name="connection_issue_banner_hands_free_held">Un autre appareil utilise la connexion mains libres de cet autoradio, dont Android Auto a besoin. Déconnectez l\'autre appareil : cet autoradio fera une nouvelle tentative.</string>
     <string name="connection_issue_banner_dismiss">Ignorer</string>
     <string name="auto_connect_pill_cancel">Arrêter la connexion</string>
@@ -1997,6 +2000,7 @@
     <string name="wifi_scan_summary_wifi_off">Le Wi-Fi ordinaire doit être désactivé avec le point d\'accès</string>
     <string name="wifi_scan_title">Suspendre les recherches Wi-Fi automatiques (Shizuku)</string>
     <string name="wifi_scan_wifi_settings">Ouvrir les réglages Wi-Fi</string>
+    <string name="device_specific_pause_projection_reverse_tengshi_help">Android Auto reste derrière la caméra de recul tant que le véhicule est en marche arrière, puis revient. Ce correctif nécessite le service MainUI de l\'autoradio.</string>
     <string name="device_specific_pause_projection_reverse_help">Tant que le véhicule est en marche arrière, l\'application libère le focus vidéo d\'Android Auto pour que la caméra de recul puisse s\'afficher. Quand la marche arrière se termine, la projection revient. L\'application lit le rapport engagé depuis le MCU de l\'appareil, donc le correctif ne marche que là où elle accède au MCU.</string>
 
     <!-- Bluetooth relay (ESP32) -->
@@ -2059,13 +2063,21 @@
     <string name="home_hotspot_not_found">Aucun Wi-Fi connecté. Le point d’accès du téléphone est-il activé ?</string>
     <string name="home_wifi_hotspot_hint">Point d’accès du téléphone activé ?</string>
     <string name="home_wifi_off_hint">Activez-le pour vous connecter</string>
+    <string name="maps_audio_only_summary">Guidage uniquement : pas de musique ni d\'appels sur cet appareil.</string>
+    <string name="maps_audio_only_description">Annonce les canaux de guidage et de sons système, mais pas le canal multimédia : le téléphone n\'envoie donc aucune musique et aucune application média ne peut lire sur cet appareil. L\'adresse mains libres n\'est pas annoncée non plus, donc Android Auto laisse la téléphonie désactivée et les appels restent sur le téléphone. Les réponses de l\'assistant utilisent le canal de guidage et restent audibles.</string>
     <string name="hide_exit_button_label">Masquer le bouton de sortie</string>
     <string name="hide_exit_button_summary">Demander à Android Auto de masquer la flèche de retour à la voiture.</string>
     <string name="hide_exit_button_help">Demande à Android Auto de ne pas afficher le bouton flèche de retour à la voiture en haut de la barre (GAL 5.0+). S\'applique à la prochaine connexion.</string>
     <string name="device_specific_model_lynk_co">Lynk &amp; Co</string>
+    <string name="device_specific_model_tengshi">TS / Tengshi (com.ts.MainUI)</string>
+    <string name="device_specific_mainui_checking">Vérification de l\'accès à MainUI…</string>
+    <string name="device_specific_mainui_unavailable">L\'accès à MainUI n\'est pas disponible. La fonction de caméra de recul est désactivée sur cet appareil.</string>
     <string name="device_specific_lynk_co_wifi">Corriger le Wi-Fi pour cet autoradio</string>
     <string name="device_specific_lynk_co_wifi_summary">Permet à l\'application d\'utiliser le Wi-Fi interne de l\'autoradio.</string>
     <string name="device_specific_lynk_co_wifi_help">Testé uniquement sur Lynk &amp; Co 09.</string>
+    <string name="device_specific_tengshi_sound">Corriger l\'absence de son d\'Android Auto</string>
+    <string name="device_specific_tengshi_sound_summary">Bascule le son de l\'autoradio de la radio vers Android Auto.</string>
+    <string name="device_specific_tengshi_sound_help">Activez cette option si Android Auto se connecte sans aucun son, ou si la radio continue de jouer. À chaque ouverture d\'Android Auto, Open Headunit bascule le son de l\'autoradio vers Android. Laissez-la désactivée si vous écoutez via le Bluetooth d\'origine du véhicule.</string>
     <string name="carplay_native_wireless_listening">Sans fil : en écoute</string>
     <string name="carplay_native_wireless_connected">Sans fil : connecté</string>
     <string name="carplay_native_wireless_bt_mac_hint">Sans fil : adresse MAC Bluetooth masquée par Android — renseignez l\'adresse Bluetooth dans les paramètres</string>
