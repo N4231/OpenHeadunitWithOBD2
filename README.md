@@ -1,8 +1,24 @@
-# Open Headunit (Custom Mod)
+# Open Headunit with OBD2 (Custom Mod / Unofficial Fork)
 
 > [!WARNING]
-> <h3 style="color:red">This is NOT the original Open Headunit.</h3>
-> <p style="color:red">This is a custom fork with added OBD2 and sensor support. Please DO NOT report bugs from this version to the original repository.</p>
+> **This is NOT the official Open Headunit.**
+> This is an unofficial modified fork (**OpenHeadunitWithOBD2**, package ID `com.n4231.openheadunitwithobd2`) maintained by **N4231**, adding ELM327 Bluetooth OBD2 speed integration and additional device sensor transmission on top of [Open Headunit](https://github.com/andreknieriem/open-headunit) by André Rinas.
+> **Please DO NOT report bugs or send inquiries about this modified version to the original Open Headunit repository or its author.** Report issues for this fork at [N4231/OpenHeadunitWithOBD2 Issues](https://github.com/N4231/OpenHeadunitWithOBD2/issues).
+
+> [!CAUTION]
+> **安全上の注意および免責事項 / Safety Warning & Disclaimer**
+> - **運転中の注視・操作禁止 (No Distracted Driving):** 運転中の画面注視や操作は道路交通法その他の法令に違反し、重大な事故の原因となります。本アプリの設定・操作・OBD2接続テスト等は、必ず安全な場所に停車した状態で行ってください。Do not watch or operate the screen while driving; always obey applicable traffic laws and adjust settings only when safely parked.
+> - **車両ECU・OBD2接続および事故等に関する免責 (Vehicle ECU, OBD2 & Liability Disclaimer):** 本アプリは ELM327 互換 Bluetooth OBD2 アダプター経由で車速を読み取り、端末センサー情報とあわせて Android Auto へ送信します。車両やアダプターの組み合わせによっては、車両 ECU の異常・警告灯の点灯・バッテリー上がり・意図しない挙動等が生じる可能性があります。本ソフトウェアは GNU AGPL-3.0 ライセンスに基づき**無保証（「現状のまま / AS IS」）**で提供されます。本アプリの使用または使用不能により発生した車両の不具合・事故・直接的または間接的な損害について、改変版作者（N4231）および元プロジェクト作者は一切の責任を負いません。すべて利用者の自己責任でご使用ください。This software is provided **"AS IS"** without warranty of any kind under AGPL-3.0; use entirely at your own risk.
+
+### About This Modified Fork & AGPL-3.0 Notice (Section 5(a))
+This project is a modified version of [Open Headunit](https://github.com/andreknieriem/open-headunit) (originally developed by André Rinas, revived from Michael Reid's [headunit](https://github.com/mikereidis/headunit)) distributed under the **GNU Affero General Public License v3.0 (AGPL-3.0)** — see [LICENSE](LICENSE).
+
+In accordance with **AGPL-3.0 Section 5(a)**, the prominent modifications made in this fork (2026) are:
+- **ELM327 OBD2 Bluetooth Support (`Elm327Service.kt`):** Added a foreground service supporting Bluetooth Classic and BLE ELM327-compatible OBD2 adapters to read vehicle speed (`CAR_SPEED` / `DEAD_RECONING`) for Android Auto navigation.
+- **Additional Motion Sensor Transmission (`AapControl.kt`, `ServiceDiscoveryResponse.kt`, `sensors.proto`):** Added announcement and streaming of device `GYRO`, `ACCEL`, and `COMPASS` sensors, plus the `raw_speed_e3` speed field.
+- **OBD2 Settings & Test UI (`SettingsFragment.kt`, `Settings.kt`, `SettingsPendingCopy.kt`):** Added the OBD2 enable toggle, paired Bluetooth adapter selector, and live connection/speed test dialog.
+- **Separate Package ID (`com.n4231.openheadunitwithobd2`):** Changed `applicationId` (and corresponding manifest permission, shortcuts, and contract package name) from `com.andrerinas.headunitrevived` to avoid collisions and confusion with the official upstream app.
+- **Fork Attribution, Privacy & Safety Notices:** Updated fork links, `PRIVACY.md`, in-app support/about/updater links, and added safety/ECU disclaimers.
 
 <p align="center">
     <img src="https://github.com/user-attachments/assets/579b7b03-23e0-4eda-a05d-c51d28a72113"
@@ -10,10 +26,9 @@
     height="200">
 </p>
 
-Open Headunit is an Android app that allows you to turn your Android tablet or phone into an Android Auto and Apple CarPlay (experimental) receiver. This project is a revived version of the original headunit project by the great Michael Reid. The original project can be found here:
-https://github.com/mikereidis/headunit
+Open Headunit is an Android app that allows you to turn your Android tablet or phone into an Android Auto and Apple CarPlay (experimental) receiver. This fork is based on [Open Headunit](https://github.com/andreknieriem/open-headunit) by André Rinas, which revived the original headunit project by Michael Reid ([mikereidis/headunit](https://github.com/mikereidis/headunit)).
 
-It runs on Android 4.1 and newer (Android 5.0 and newer for the Play Store build). You can download APKs from the [Releases page](https://github.com/andreknieriem/open-headunit/releases).
+It runs on Android 4.1 and newer (Android 5.0 and newer for the Play Store build). You can download APKs of **this modified fork** from the [OpenHeadunitWithOBD2 Releases page](https://github.com/N4231/OpenHeadunitWithOBD2/releases) (or visit the [official upstream repository](https://github.com/andreknieriem/open-headunit) for the unmodified original app).
 
 **Contents:** [How to use](#how-to-use) · [Apple CarPlay (Experimental)](#apple-carplay-experimental) · [Known Issues](#known-issues) · [Planned](#planned) · [Changelog](#changelog) · [Contributing](#contributing)
 
@@ -129,7 +144,7 @@ Open Headunit supports three ways to run CarPlay:
 
 ## Changelog
 
-See [CHANGELOG.md](CHANGELOG.md) for the full release history, or visit the [Releases page](https://github.com/andreknieriem/open-headunit/releases) to download the latest APK.
+See [CHANGELOG.md](CHANGELOG.md) for the upstream Open Headunit release history, or visit the [OpenHeadunitWithOBD2 Releases page](https://github.com/N4231/OpenHeadunitWithOBD2/releases) to download the latest APK of this modified fork.
 
 ## Contributing
 

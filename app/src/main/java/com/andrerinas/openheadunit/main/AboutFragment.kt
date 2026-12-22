@@ -33,14 +33,17 @@ class AboutFragment : Fragment() {
         copyrightText.text = getString(R.string.copyright, currentYear)
 
         val contentText = view.findViewById<TextView>(R.id.about_content_text)
-        
+
         val sb = StringBuilder()
+        sb.append("<h3>Unofficial Modified Fork (OpenHeadunitWithOBD2)</h3>")
+        sb.append("This is a custom fork maintained by <b>N4231</b> with ELM327 OBD2 and additional sensor support, based on Open Headunit by André Rinas under AGPL-3.0.<br/>")
+        sb.append("Please report issues for this modified version here (do NOT report them to the original upstream project):<br/>")
+        sb.append("<a href=\"https://github.com/N4231/OpenHeadunitWithOBD2\">https://github.com/N4231/OpenHeadunitWithOBD2</a><br/><br/>")
+        sb.append("<b>Original upstream Open Headunit (André Rinas):</b><br/>")
+        sb.append("<a href=\"https://github.com/andreknieriem/open-headunit\">https://github.com/andreknieriem/open-headunit</a> (Support original author: <a href=\"https://www.paypal.me/anrinas\">Paypal</a>)<br/><br/>")
         sb.append("<b>Special thanks to Mike Reidis for the original idea and android auto protocol and code.</b><br/>")
         sb.append("<a href=\"https://github.com/mikereidis/headunit\">https://github.com/mikereidis/headunit</a><br/><br/>")
         sb.append(getString(R.string.about_carplay_credit)).append("<br/><br/>")
-        sb.append("<h3>Issues, bugs, and feedback or questions</h3>")
-        sb.append("If you need any help, go to the github page of this app. You will additionally can support me via <a href=\"https://www.paypal.me/anrinas\">Paypal</a><br/>")
-        sb.append("<a href=\"https://github.com/andreknieriem/open-headunit\">https://github.com/andreknieriem/open-headunit</a><br/><br/>")
 
         sb.append(parseMarkdownToHtml(readAsset("CHANGELOG.md")))
         sb.append("<br/><br/>")
@@ -68,23 +71,23 @@ class AboutFragment : Fragment() {
         html = html.replace(Regex("### (.*)"), "<h4>$1</h4>")
         html = html.replace(Regex("## (.*)"), "<h3>$1</h3>")
         html = html.replace(Regex("# (.*)"), "<h2>$1</h2>")
-        
+
         // Bold
         html = html.replace(Regex("\\*\\*(.*?)\\*\\*"), "<b>$1</b>")
-        
+
         // Lists
         html = html.replace(Regex("\n- (.*)"), "<br/>&#8226; $1")
-        
+
         // Newlines (Markdown preserves single newlines as space, but we want break for readability in log?)
         // Actually, let's just replace double newlines with paragraph, and single with br?
         // Simple approach: Replace \n with <br/> but be careful not to break tags.
         // For list items we already handled the newline prefix.
-        
+
         // Let's replace remaining newlines that are not part of tags
-        // This is tricky with regex. 
+        // This is tricky with regex.
         // Better: replace all \n with <br/> at the end?
         // The list replacement consumed the \n before the dash.
-        
+
         return html
     }
 

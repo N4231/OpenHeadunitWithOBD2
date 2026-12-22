@@ -12,7 +12,7 @@ import android.view.KeyEvent
  */
 
 object HeadUnit {
-    const val packageName = "com.andrerinas.headunitrevived"
+    const val packageName = "com.n4231.openheadunitwithobd2"
 }
 
 class KeyIntent(event: KeyEvent): Intent(action) {
