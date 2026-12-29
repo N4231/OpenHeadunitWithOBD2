@@ -16,7 +16,7 @@
 
     <!-- Connection mode selector -->
     <string name="connection_mode">Mode de connexion</string>
-    <string name="connection_mode_help">Choisit comment cet appareil se connecte au téléphone : USB, Wi-Fi, Mode autonome, ou un mélange. L\'écran d\'accueil et les réglages n\'affichent que les options des modes choisis. Si le Wi-Fi n\'est pas choisi, l\'application ne lance pas le mode sans fil en arrière-plan.</string>
+    <string name="connection_mode_help">Choisit comment cet appareil se connecte au téléphone : USB, Wi-Fi, Mode autonome, ou un mélange. L\'écran d\'accueil et les réglages n\'affichent que les options des modes choisis. Si le Wi-Fi n\'est pas choisi, l\'application ne lance pas le mode sans fil en arrière-plan. Si l\'USB n\'est pas choisi, l\'application ne connecte pas d\'elle-même un téléphone branché. Un adaptateur sans fil sur le port USB nécessite que l\'USB soit choisi.</string>
     <string name="connection_kind_usb_cable">Câble USB (direct)</string>
     <string name="connection_kind_usb_wireless_adapter">Adaptateur USB sans fil</string>
     <string name="connection_kind_wifi">Wi-Fi</string>
@@ -207,6 +207,9 @@
     <string name="dpi_row_auto_format">Automatique : %1$d (%2$dx%3$d dp)</string>
     <string name="dpi_row_clamped_format">%1$d, envoyé comme %2$d (%3$dx%4$d dp)</string>
     <string name="dpi_clamped_note">Android Auto exige une zone d\'au moins 748x450 dp. Les %1$d DPI sont donc envoyés comme %2$d.</string>
+    <string name="dpi_clamped_note_portrait">En mode portrait, Google Maps sur Android Auto ignore le toucher sur une zone de moins de 730 dp de large. Les %1$d DPI sont donc envoyés comme %2$d.</string>
+    <string name="dpi_portrait_override_note">Envoyé comme %1$d DPI. En portrait au-dessus de %2$d DPI, Google Maps sur Android Auto ne prend plus le toucher et la carte multimédia sous la carte disparaît.</string>
+    <string name="dpi_layout_above_cap">Au-dessus de la limite tactile</string>
     <string name="dpi_floor_override_note">Les %1$d DPI sont envoyés tels que choisis. Au-delà de %2$d DPI, la zone est plus petite que les 748x450 dp requis par Android Auto, et l\'affichage peut être réduit.</string>
     <string name="dpi_value_format">%1$d DPI</string>
     <string name="dpi_input_hint">DPI</string>
@@ -316,6 +319,12 @@
     <string name="current_light_reading">Lumière actuelle : %d lux</string>
     <string name="current_brightness_reading">Luminosité actuelle : %d / 255</string>
     <string name="enable_fine_lux_control">Réglage fin (0–100 lux)</string>
+    <string name="light_sensor_hysteresis_title">Hystérésis</string>
+    <string name="light_sensor_hysteresis_help">Marge au-dessus du seuil avant de repasser en mode jour (évite le scintillement)</string>
+    <string name="light_sensor_hysteresis_hint">Marge lumineuse supplémentaire requise pour revenir en mode jour. Des valeurs plus élevées réduisent le scintillement par temps changeant.</string>
+    <string name="light_sensor_delay_title">Délai de basculement</string>
+    <string name="light_sensor_delay_help">Durée pendant laquelle la luminosité doit rester au-delà du seuil avant de basculer</string>
+    <string name="light_sensor_delay_hint">Temps d\'attente en secondes avant de passer entre le mode jour et le mode nuit.</string>
     <string name="car_signal_calibration_info_format">car_mode actuel : %1$d. Correspondance : %2$s.</string>
     <string name="car_signal_mapping_default">0 = Jour, non nul = Nuit</string>
     <string name="car_signal_mapping_inverted">0 = Nuit, non nul = Jour</string>
@@ -1444,6 +1453,7 @@
     <string name="use_system_hotspot">Utiliser le point d’accès du système</string>
     <string name="use_system_hotspot_summary">Désactivé : l’application démarre son propre point d’accès et ne demande aucune configuration.</string>
     <string name="use_system_hotspot_help">Désactivé : sur Android 8 et versions ultérieures, l’application démarre son propre point d’accès local et il n’y a rien à configurer. Les lignes du nom, du mot de passe, de l’interface et du canal sont alors sans effet, donc masquées. Vos valeurs restent enregistrées. Activé : l’application utilise le point d’accès de cet appareil comme avant, et vous pouvez saisir le nom, le mot de passe et l’interface manuellement.</string>
+    <string name="connection_issue_banner_wifi_direct_restarts_unit">Android a redémarré sur cet appareil pendant que votre téléphone était sur son réseau Wi-Fi Direct. Appuyez pour utiliser plutôt son point d\'accès.</string>
     <string name="connection_issue_banner_wifi_direct_refused">Cet appareil n\'a pas pu créer le réseau Wi-Fi Direct pour votre téléphone. Essayez de le déconnecter des autres réseaux Wi-Fi ou appuyez pour utiliser son point d\'accès à la place.</string>
     <string name="connection_issue_banner_wifi_direct_cycled">Une autre application désactive sans cesse le Wi-Fi Direct, souvent une application de projection préinstallée comme ZLink ou CarLife. Désactivez-la ou appuyez pour utiliser le point d\'accès à la place.</string>
     <string name="connection_issue_banner_hotspot_config">Cet appareil ne veut pas partager le nom et le mot de passe de son point d\'accès avec l\'application. Appuyez pour les saisir manuellement.</string>
@@ -1581,9 +1591,9 @@
     <string name="native_driver_selection_mode_off">Désactivé</string>
     <string name="native_driver_selection_mode_auto">Auto</string>
     <string name="native_driver_selection_mode_always">Toujours demander</string>
-    <string name="native_driver_selection_help">Choisit quand l\'application demande quel téléphone utiliser. Désactivé : ne demande jamais, et le bouton WiFi connecte le téléphone le plus probable. Auto : demande seulement si plusieurs téléphones sont associés. Avec un seul téléphone connecté en Bluetooth, ou un seul téléphone connu, elle prend celui-là. Toujours demander : demande à chaque démarrage si plusieurs téléphones sont associés. Tant que la liste est ouverte, aucun téléphone ne se connecte avant votre choix ou la fin du compte à rebours. Si deux téléphones sont connectés, le plus probable est le plus haut dans la liste des téléphones.</string>
+    <string name="native_driver_selection_help">Choisit quand l\'application demande quel téléphone utiliser. Désactivé : ne demande jamais, et le bouton WiFi connecte le téléphone le plus probable. Auto : demande seulement si plusieurs téléphones sont associés. Avec un seul téléphone connecté en Bluetooth, ou un seul téléphone connu, elle prend celui-là. Toujours demander : demande à chaque démarrage, même avec un seul téléphone associé, et attend votre choix sans compte à rebours. Aucun téléphone ne se connecte avant votre choix. Si deux téléphones sont connectés, le plus probable est le plus haut dans la liste des téléphones.</string>
     <string name="native_driver_selection_timeout">Compte à rebours de connexion auto</string>
-    <string name="native_driver_selection_timeout_help">Quand la liste des conducteurs s\'ouvre, elle fait un compte à rebours puis se connecte au téléphone le plus probable. Ce réglage définit le compte à rebours, de 3 à 30 secondes. Touchez un téléphone avant la fin pour le choisir vous-même.</string>
+    <string name="native_driver_selection_timeout_help">En mode Auto, quand la liste des conducteurs s\'ouvre, elle fait un compte à rebours puis se connecte au téléphone le plus probable. Ce réglage définit le compte à rebours, de 3 à 30 secondes. Touchez un téléphone avant la fin pour le choisir vous-même. Toujours demander n\'a pas de compte à rebours.</string>
     <string name="switch_driver">Changer de téléphone</string>
     <string name="driver_device_connected">Dans le véhicule / Connecté</string>
     <string name="driver_device_paired">Associé</string>
@@ -2132,4 +2142,13 @@
     <string name="home_action_connect_carplay_usb">Vérifier la connexion USB</string>
     <string name="carplay_connecting">Connexion à Apple CarPlay…</string>
     <string name="exit_dialog_title_carplay">Quitter Apple CarPlay ?</string>
+    <string name="mic_preferred_device">Périphérique microphone</string>
+    <string name="mic_preferred_device_help">Choisissez une entrée microphone précise (casque Bluetooth, micro USB ou micro intégré). Si l\'appareil choisi n\'est pas connecté, Open Headunit bascule automatiquement sur le microphone par défaut du système.</string>
+    <string name="mic_device_auto">Automatique (par défaut du système)</string>
+    <string name="mic_device_not_connected">%1$s (non connecté — défaut utilisé)</string>
+    <string name="mic_device_type_bt_sco">Bluetooth</string>
+    <string name="mic_device_type_bt_le">Bluetooth LE</string>
+    <string name="mic_device_type_usb">USB</string>
+    <string name="mic_device_type_wired">Casque filaire</string>
+    <string name="mic_device_type_builtin">Intégré</string>
 </resources>

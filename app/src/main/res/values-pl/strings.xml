@@ -105,6 +105,12 @@
     <string name="threshold_brightness_hint">Tryb ciemny aktywuje się, gdy jasność ekranu jest poniżej tej wartości. Android raportuje jasność jako 0–255, ale rzeczywisty zakres może się różnić w zależności od urządzenia. Może być konieczne eksperymentowanie, aby znaleźć właściwy próg dla Twojego urządzenia.</string>
     <string name="current_light_reading">Aktualne światło: %d Lux</string>
     <string name="enable_fine_lux_control">Precyzyjna kontrola (0–100 Lux)</string>
+    <string name="light_sensor_hysteresis_title">Histereza</string>
+    <string name="light_sensor_hysteresis_help">Bufor powyżej progu przed powrotem do trybu dziennego (zapobiega migotaniu)</string>
+    <string name="light_sensor_hysteresis_hint">Dodatkowy zapas światła wymagany do powrotu do trybu dziennego. Wyższe wartości ograniczają migotanie przy zmiennej pogodzie.</string>
+    <string name="light_sensor_delay_title">Opóźnienie przełączania</string>
+    <string name="light_sensor_delay_help">Jak długo natężenie światła musi pozostać poza progiem przed zmianą</string>
+    <string name="light_sensor_delay_hint">Czas oczekiwania w sekundach przed przełączeniem między trybem dziennym a nocnym.</string>
     <string name="car_signal_calibration_info_format">Bieżąca wartość car_mode: %1$d. Mapowanie: %2$s.</string>
     <string name="car_signal_mapping_default">0 = Dzień, wartość różna od zera = Noc</string>
     <string name="car_signal_mapping_inverted">0 = Noc, wartość różna od zera = Dzień</string>
@@ -1054,7 +1060,7 @@
     <string name="settings_search_clear">Wyczyść wyszukiwanie</string>
     <string name="settings_search_no_results">Żadne ustawienie nie pasuje do „%1$s”.</string>
     <string name="connection_mode">Tryb połączenia</string>
-    <string name="connection_mode_help">Określa, jak ta stacja łączy się z telefonem: USB, Wi-Fi, Tryb samodzielny lub dowolna kombinacja. Ekran główny i ustawienia pokazują tylko opcje wybranych sposobów. Jeśli Wi-Fi nie jest wybrane, aplikacja nie uruchamia połączenia bezprzewodowego w tle.</string>
+    <string name="connection_mode_help">Określa, jak ta stacja łączy się z telefonem: USB, Wi-Fi, Tryb samodzielny lub dowolna kombinacja. Ekran główny i ustawienia pokazują tylko opcje wybranych sposobów. Jeśli Wi-Fi nie jest wybrane, aplikacja nie uruchamia połączenia bezprzewodowego w tle. Jeśli USB nie jest wybrane, aplikacja nie łączy sama podłączonego telefonu. Bezprzewodowy adapter w porcie USB wymaga wybranego USB.</string>
     <string name="connection_kind_usb_cable">Kabel USB (bezpośrednio)</string>
     <string name="connection_kind_usb_wireless_adapter">Bezprzewodowy adapter USB</string>
     <string name="connection_kind_wifi">Wi-Fi</string>
@@ -1147,6 +1153,9 @@
     <string name="dpi_row_auto_format">Automatycznie: %1$d (%2$dx%3$d dp)</string>
     <string name="dpi_row_clamped_format">%1$d, wysyłane jako %2$d (%3$dx%4$d dp)</string>
     <string name="dpi_clamped_note">Android Auto wymaga obszaru co najmniej 748x450 dp, dlatego %1$d DPI jest wysyłane jako %2$d.</string>
+    <string name="dpi_clamped_note_portrait">W orientacji pionowej Google Maps w Android Auto ignoruje dotyk na obszarze węższym niż 730 dp, dlatego %1$d DPI jest wysyłane jako %2$d.</string>
+    <string name="dpi_portrait_override_note">Wysyłane jako %1$d DPI. W pionie powyżej %2$d DPI Mapy Google w Android Auto nie przyjmują dotyku, a karta multimediów pod mapą znika.</string>
+    <string name="dpi_layout_above_cap">Powyżej limitu dotyku</string>
     <string name="dpi_floor_override_note">%1$d DPI jest wysyłane zgodnie z wyborem. Powyżej %2$d DPI obszar jest mniejszy niż 748x450 dp wymagane przez Android Auto i może pojawić się zmniejszony układ.</string>
     <string name="onb_conn_usb_label">USB (lub adapter)</string>
     <string name="onb_connection_self_detail">Tryb samodzielny uruchamia Android Auto na tym urządzeniu bez telefonu.</string>
@@ -1393,6 +1402,7 @@
     <string name="use_system_hotspot">Użyj hotspotu systemowego</string>
     <string name="use_system_hotspot_summary">Wył.: aplikacja uruchamia własny hotspot i nie wymaga konfiguracji.</string>
     <string name="use_system_hotspot_help">Wył.: w Androidzie 8 i nowszym aplikacja uruchamia własny lokalny hotspot i nie trzeba nic konfigurować. Wiersze nazwy, hasła, interfejsu i kanału nic wtedy nie robią, więc są ukryte. Twoje wartości pozostają zapisane. Wł.: aplikacja używa hotspotu tej stacji jak dawniej, a nazwę, hasło i interfejs możesz ustawić ręcznie.</string>
+    <string name="connection_issue_banner_wifi_direct_restarts_unit">Android na tym urządzeniu uruchomił się ponownie, gdy telefon był w jego sieci WiFi Direct. Dotknij, aby użyć jego hotspotu.</string>
     <string name="connection_issue_banner_wifi_direct_refused">To urządzenie nie mogło utworzyć sieci WiFi Direct dla telefonu. Spróbuj odłączyć je od innej sieci WiFi lub dotknij, aby użyć jego hotspotu.</string>
     <string name="connection_issue_banner_wifi_direct_cycled">Inna aplikacja wciąż wyłącza WiFi Direct, zwykle jest to fabrycznie zainstalowana aplikacja do projekcji, taka jak ZLink lub CarLife. Wyłącz ją lub dotknij, aby użyć hotspotu.</string>
     <string name="connection_issue_banner_hotspot_config">To urządzenie nie udostępnia aplikacji nazwy i hasła hotspotu. Dotknij, aby wprowadzić je ręcznie.</string>
@@ -1530,9 +1540,9 @@
     <string name="native_driver_selection_mode_off">Wyłączone</string>
     <string name="native_driver_selection_mode_auto">Automatycznie</string>
     <string name="native_driver_selection_mode_always">Zawsze pytaj</string>
-    <string name="native_driver_selection_help">Wybiera, kiedy aplikacja pyta, którego telefonu użyć. Wyłączone: nigdy nie pyta, a przycisk WiFi łączy z najbardziej prawdopodobnym telefonem. Automatycznie: pyta tylko wtedy, gdy sparowano więcej niż jeden telefon. Jeśli przez Bluetooth jest połączony jeden telefon albo znany jest tylko jeden, używa go. Zawsze pytaj: pyta przy każdym uruchomieniu, gdy sparowano więcej telefonów. Dopóki lista jest otwarta, żaden telefon się nie łączy, aż wybierzesz telefon lub skończy się odliczanie. Gdy połączone są dwa telefony, najbardziej prawdopodobny jest ten wyżej na liście telefonów.</string>
+    <string name="native_driver_selection_help">Wybiera, kiedy aplikacja pyta, którego telefonu użyć. Wyłączone: nigdy nie pyta, a przycisk WiFi łączy z najbardziej prawdopodobnym telefonem. Automatycznie: pyta tylko wtedy, gdy sparowano więcej niż jeden telefon. Jeśli przez Bluetooth jest połączony jeden telefon albo znany jest tylko jeden, używa go. Zawsze pytaj: pyta przy każdym uruchomieniu, nawet gdy sparowano jeden telefon, i czeka na twój wybór bez odliczania. Żaden telefon się nie łączy, dopóki go nie wybierzesz. Gdy połączone są dwa telefony, najbardziej prawdopodobny jest ten wyżej na liście telefonów.</string>
     <string name="native_driver_selection_timeout">Odliczanie do automatycznego połączenia</string>
-    <string name="native_driver_selection_timeout_help">Gdy otwiera się lista kierowcy, odlicza czas, a potem łączy się z najbardziej prawdopodobnym telefonem. Tu ustawiasz odliczanie, od 3 do 30 sekund. Dotknij telefonu przed końcem, aby wybrać go samodzielnie.</string>
+    <string name="native_driver_selection_timeout_help">W trybie Automatycznie, gdy otwiera się lista kierowcy, odlicza czas, a potem łączy się z najbardziej prawdopodobnym telefonem. Tu ustawiasz odliczanie, od 3 do 30 sekund. Dotknij telefonu przed końcem, aby wybrać go samodzielnie. Tryb Zawsze pytaj nie ma odliczania.</string>
     <string name="switch_driver">Przełącz telefon</string>
     <string name="driver_device_connected">W pojeździe / Połączono</string>
     <string name="driver_device_paired">Sparowano</string>
@@ -2092,4 +2102,13 @@
     <string name="home_action_connect_carplay_usb">Sprawdź połączenie USB</string>
     <string name="carplay_connecting">Łączenie z Apple CarPlay…</string>
     <string name="exit_dialog_title_carplay">Zamknąć Apple CarPlay?</string>
+    <string name="mic_preferred_device">Urządzenie mikrofonowe</string>
+    <string name="mic_preferred_device_help">Wybierz konkretne wejście mikrofonowe (np. zestaw Bluetooth, mikrofon USB lub wbudowany mikrofon). Jeśli wybrane urządzenie nie jest podłączone, Open Headunit automatycznie przełączy się na domyślny mikrofon systemu.</string>
+    <string name="mic_device_auto">Automatycznie (domyślne systemu)</string>
+    <string name="mic_device_not_connected">%1$s (niepołączono — używany domyślny)</string>
+    <string name="mic_device_type_bt_sco">Bluetooth</string>
+    <string name="mic_device_type_bt_le">Bluetooth LE</string>
+    <string name="mic_device_type_usb">USB</string>
+    <string name="mic_device_type_wired">Zestaw przewodowy</string>
+    <string name="mic_device_type_builtin">Wbudowany</string>
 </resources>

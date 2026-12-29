@@ -106,6 +106,12 @@
     <string name="current_light_reading">Ánh sáng hiện tại: %d Lux</string>
     <string name="current_brightness_reading">Độ sáng hiện tại: %d / 255</string>
     <string name="enable_fine_lux_control">Điều chỉnh tinh (0–100 Lux)</string>
+    <string name="light_sensor_hysteresis_title">Độ trễ ngưỡng (Hysteresis)</string>
+    <string name="light_sensor_hysteresis_help">Khoảng đệm trên ngưỡng trước khi quay lại chế độ ngày (tránh nhấp nháy)</string>
+    <string name="light_sensor_hysteresis_hint">Khoảng đệm ánh sáng bổ sung cần thiết để quay lại chế độ ngày. Giá trị cao hơn giúp giảm nhấp nháy khi thời tiết thay đổi.</string>
+    <string name="light_sensor_delay_title">Độ trễ chuyển đổi</string>
+    <string name="light_sensor_delay_help">Thời gian ánh sáng phải duy trì vượt ngưỡng trước khi chuyển</string>
+    <string name="light_sensor_delay_hint">Thời gian chờ tính bằng giây trước khi chuyển giữa chế độ ngày và đêm.</string>
     <string name="car_signal_calibration_info_format">car_mode hiện tại: %1$d. Ánh xạ: %2$s.</string>
     <string name="car_signal_mapping_default">0 = Ban ngày, khác 0 = Ban đêm</string>
     <string name="car_signal_mapping_inverted">0 = Ban đêm, khác 0 = Ban ngày</string>
@@ -1056,7 +1062,7 @@
     <string name="settings_search_clear">Xóa tìm kiếm</string>
     <string name="settings_search_no_results">Không có cài đặt nào khớp với \"%1$s\".</string>
     <string name="connection_mode">Chế độ kết nối</string>
-    <string name="connection_mode_help">Chọn cách thiết bị này kết nối với điện thoại: USB, Wi-Fi, Chế độ độc lập, hoặc kết hợp bất kỳ. Màn hình chính và phần cài đặt chỉ hiện các tùy chọn của những cách bạn chọn. Nếu không chọn Wi-Fi, ứng dụng không khởi động kết nối không dây ở chế độ nền.</string>
+    <string name="connection_mode_help">Chọn cách thiết bị này kết nối với điện thoại: USB, Wi-Fi, Chế độ độc lập, hoặc kết hợp bất kỳ. Màn hình chính và phần cài đặt chỉ hiện các tùy chọn của những cách bạn chọn. Nếu không chọn Wi-Fi, ứng dụng không khởi động kết nối không dây ở chế độ nền. Nếu không chọn USB, ứng dụng không tự kết nối điện thoại đã cắm. Bộ chuyển đổi không dây trên cổng USB cần chọn USB.</string>
     <string name="connection_kind_usb_cable">Cáp USB (trực tiếp)</string>
     <string name="connection_kind_usb_wireless_adapter">Bộ chuyển không dây USB</string>
     <string name="connection_kind_wifi">WiFi</string>
@@ -1149,6 +1155,9 @@
     <string name="dpi_row_auto_format">Tự động: %1$d (%2$dx%3$d dp)</string>
     <string name="dpi_row_clamped_format">%1$d, gửi dưới dạng %2$d (%3$dx%4$d dp)</string>
     <string name="dpi_clamped_note">Android Auto cần vùng hiển thị tối thiểu 748x450 dp, nên %1$d DPI được gửi dưới dạng %2$d.</string>
+    <string name="dpi_clamped_note_portrait">Ở chế độ dọc, Google Maps trên Android Auto bỏ qua thao tác chạm trên vùng hiển thị hẹp hơn 730 dp, nên %1$d DPI được gửi dưới dạng %2$d.</string>
+    <string name="dpi_portrait_override_note">Được gửi dưới dạng %1$d DPI. Ở chế độ dọc trên %2$d DPI, Google Maps trên Android Auto không nhận cảm ứng và thẻ phương tiện dưới bản đồ biến mất.</string>
+    <string name="dpi_layout_above_cap">Trên giới hạn cảm ứng</string>
     <string name="dpi_floor_override_note">%1$d DPI được gửi đúng như đã chọn. Trên %2$d DPI, vùng hiển thị nhỏ hơn 748x450 dp mà Android Auto cần, và có thể hiện bố cục thu gọn.</string>
     <string name="onb_conn_usb_label">USB (hoặc bộ chuyển đổi)</string>
     <string name="onb_connection_self_detail">Chế độ độc lập chạy Android Auto trên thiết bị này mà không cần kết nối điện thoại.</string>
@@ -1392,6 +1401,7 @@
     <string name="use_system_hotspot">Dùng điểm phát sóng của hệ thống</string>
     <string name="use_system_hotspot_summary">Đang tắt: ứng dụng tự bật điểm phát sóng riêng và không cần thiết lập.</string>
     <string name="use_system_hotspot_help">Đang tắt: trên Android 8 trở lên, ứng dụng tự bật điểm phát sóng cục bộ riêng và không cần thiết lập gì. Khi đó các hàng tên, mật khẩu, giao diện và kênh không có tác dụng nên được ẩn. Các giá trị của bạn vẫn được lưu. Đang bật: ứng dụng dùng điểm phát sóng của thiết bị này như trước, và bạn có thể tự đặt tên, mật khẩu và giao diện.</string>
+    <string name="connection_issue_banner_wifi_direct_restarts_unit">Android trên thiết bị này đã khởi động lại khi điện thoại đang dùng mạng WiFi Direct của thiết bị. Nhấn để dùng điểm phát sóng thay thế.</string>
     <string name="connection_issue_banner_wifi_direct_refused">Thiết bị này không thể tạo mạng WiFi Direct cho điện thoại. Hãy thử ngắt kết nối khỏi WiFi khác, hoặc nhấn để dùng điểm phát sóng thay thế.</string>
     <string name="connection_issue_banner_wifi_direct_cycled">Một ứng dụng khác liên tục tắt WiFi Direct, thường là ứng dụng chiếu màn hình cài sẵn như ZLink hoặc CarLife. Hãy tắt nó, hoặc nhấn để dùng điểm phát sóng thay thế.</string>
     <string name="connection_issue_banner_hotspot_config">Thiết bị này không chia sẻ tên và mật khẩu điểm phát sóng với ứng dụng. Nhấn để nhập thủ công.</string>
@@ -1529,9 +1539,9 @@
     <string name="native_driver_selection_mode_off">Đã tắt</string>
     <string name="native_driver_selection_mode_auto">Tự động</string>
     <string name="native_driver_selection_mode_always">Luôn hỏi</string>
-    <string name="native_driver_selection_help">Chọn lúc ứng dụng hỏi dùng điện thoại nào. Đã tắt: không bao giờ hỏi, và nút WiFi kết nối điện thoại có khả năng nhất. Tự động: chỉ hỏi khi có nhiều hơn một điện thoại đã ghép nối. Nếu một điện thoại kết nối qua Bluetooth, hoặc chỉ biết một điện thoại, thì dùng điện thoại đó. Luôn hỏi: hỏi mỗi lần khởi động khi có nhiều điện thoại đã ghép nối. Khi danh sách đang mở, không điện thoại nào kết nối cho đến khi bạn chọn một điện thoại hoặc đếm ngược kết thúc. Nếu có hai điện thoại đang kết nối, điện thoại có khả năng nhất là điện thoại cao hơn trong danh sách điện thoại.</string>
+    <string name="native_driver_selection_help">Chọn lúc ứng dụng hỏi dùng điện thoại nào. Đã tắt: không bao giờ hỏi, và nút WiFi kết nối điện thoại có khả năng nhất. Tự động: chỉ hỏi khi có nhiều hơn một điện thoại đã ghép nối. Nếu một điện thoại kết nối qua Bluetooth, hoặc chỉ biết một điện thoại, thì dùng điện thoại đó. Luôn hỏi: hỏi mỗi lần khởi động, kể cả khi chỉ có một điện thoại đã ghép nối, và chờ bạn chọn, không đếm ngược. Không điện thoại nào kết nối cho đến khi bạn chọn một điện thoại. Nếu có hai điện thoại đang kết nối, điện thoại có khả năng nhất là điện thoại cao hơn trong danh sách điện thoại.</string>
     <string name="native_driver_selection_timeout">Đếm ngược tự động kết nối</string>
-    <string name="native_driver_selection_timeout_help">Khi danh sách điện thoại điều khiển mở ra, nó đếm ngược rồi kết nối với điện thoại có khả năng nhất. Mục này đặt thời gian đếm ngược, từ 3 đến 30 giây. Chạm vào một điện thoại trước khi hết giờ để tự chọn.</string>
+    <string name="native_driver_selection_timeout_help">Ở chế độ Tự động, khi danh sách điện thoại điều khiển mở ra, nó đếm ngược rồi kết nối với điện thoại có khả năng nhất. Mục này đặt thời gian đếm ngược, từ 3 đến 30 giây. Chạm vào một điện thoại trước khi hết giờ để tự chọn. Chế độ Luôn hỏi không đếm ngược.</string>
     <string name="switch_driver">Chuyển điện thoại</string>
     <string name="driver_device_connected">Trong xe / Đã kết nối</string>
     <string name="driver_device_paired">Đã ghép đôi</string>
@@ -2093,4 +2103,13 @@
     <string name="home_action_connect_carplay_usb">Kiểm tra kết nối USB</string>
     <string name="carplay_connecting">Đang kết nối Apple CarPlay…</string>
     <string name="exit_dialog_title_carplay">Thoát Apple CarPlay?</string>
+    <string name="mic_preferred_device">Thiết bị micrô</string>
+    <string name="mic_preferred_device_help">Chọn một đầu vào micrô cụ thể (như tai nghe Bluetooth, mic USB hoặc mic tích hợp). Nếu thiết bị đã chọn chưa kết nối, Open Headunit sẽ tự động chuyển về micrô mặc định của hệ thống.</string>
+    <string name="mic_device_auto">Tự động (Mặc định hệ thống)</string>
+    <string name="mic_device_not_connected">%1$s (chưa kết nối — đang dùng mặc định)</string>
+    <string name="mic_device_type_bt_sco">Bluetooth</string>
+    <string name="mic_device_type_bt_le">Bluetooth LE</string>
+    <string name="mic_device_type_usb">USB</string>
+    <string name="mic_device_type_wired">Tai nghe có dây</string>
+    <string name="mic_device_type_builtin">Tích hợp</string>
 </resources>

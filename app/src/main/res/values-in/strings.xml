@@ -16,7 +16,7 @@
 
     <!-- Connection mode selector -->
     <string name="connection_mode">Mode koneksi</string>
-    <string name="connection_mode_help">Memilih cara unit ini tersambung ke ponsel: USB, Wi-Fi, Mode Mandiri, atau campurannya. Layar utama dan setelan hanya menampilkan opsi untuk cara yang dipilih. Jika Wi-Fi tidak dipilih, aplikasi tidak memulai koneksi nirkabel di latar belakang.</string>
+    <string name="connection_mode_help">Memilih cara unit ini tersambung ke ponsel: USB, Wi-Fi, Mode Mandiri, atau campurannya. Layar utama dan setelan hanya menampilkan opsi untuk cara yang dipilih. Jika Wi-Fi tidak dipilih, aplikasi tidak memulai koneksi nirkabel di latar belakang. Jika USB tidak dipilih, aplikasi tidak menyambungkan ponsel yang dicolokkan secara otomatis. Adaptor nirkabel di port USB memerlukan USB yang dipilih.</string>
     <string name="connection_kind_usb_cable">Kabel USB (langsung)</string>
     <string name="connection_kind_usb_wireless_adapter">Adaptor nirkabel USB</string>
     <string name="connection_kind_wifi">Wi-Fi</string>
@@ -205,6 +205,9 @@
     <string name="dpi_row_auto_format">Otomatis: %1$d (%2$dx%3$d dp)</string>
     <string name="dpi_row_clamped_format">%1$d, dikirim sebagai %2$d (%3$dx%4$d dp)</string>
     <string name="dpi_clamped_note">Android Auto membutuhkan kanvas minimal 748x450 dp, sehingga %1$d DPI dikirim sebagai %2$d.</string>
+    <string name="dpi_clamped_note_portrait">Dalam mode potret, Google Maps di Android Auto mengabaikan sentuhan pada kanvas yang lebih sempit dari 730 dp, sehingga %1$d DPI dikirim sebagai %2$d.</string>
+    <string name="dpi_portrait_override_note">Dikirim sebagai %1$d DPI. Dalam potret di atas %2$d DPI, Google Maps di Android Auto tidak menerima sentuhan dan kartu media di bawah peta hilang.</string>
+    <string name="dpi_layout_above_cap">Di atas batas sentuhan</string>
     <string name="dpi_floor_override_note">%1$d DPI dikirim sesuai pilihan. Di atas %2$d DPI, kanvas menjadi lebih kecil dari 748x450 dp yang dibutuhkan Android Auto, dan tata letak yang ditampilkan bisa lebih sederhana.</string>
     <string name="dpi_value_format">%1$d DPI</string>
     <string name="dpi_input_hint">DPI</string>
@@ -322,6 +325,12 @@
     <string name="current_light_reading">Cahaya saat ini: %d Lux</string>
     <string name="current_brightness_reading">Kecerahan saat ini: %d / 255</string>
     <string name="enable_fine_lux_control">Kontrol presisi (0–100 Lux)</string>
+    <string name="light_sensor_hysteresis_title">Histeresis</string>
+    <string name="light_sensor_hysteresis_help">Penyangga di atas ambang sebelum kembali ke mode siang (mencegah kedipan)</string>
+    <string name="light_sensor_hysteresis_hint">Penyangga cahaya tambahan untuk kembali ke mode siang. Nilai lebih tinggi mengurangi kedipan saat cuaca berubah.</string>
+    <string name="light_sensor_delay_title">Jeda Peralihan</string>
+    <string name="light_sensor_delay_help">Berapa lama cahaya harus bertahan melewati ambang sebelum beralih</string>
+    <string name="light_sensor_delay_hint">Waktu tunggu dalam detik sebelum beralih antara mode siang dan malam.</string>
     <string name="car_signal_calibration_info_format">car_mode saat ini: %1$d. Pemetaan: %2$s.</string>
     <string name="car_signal_mapping_default">0 = Siang, non-zero = Malam</string>
     <string name="car_signal_mapping_inverted">0 = Malam, non-zero = Siang</string>
@@ -1509,6 +1518,7 @@
     <string name="connection_issue_banner_hotspot_config">Unit ini tidak membagikan nama dan kata sandi hotspot-nya ke aplikasi. Ketuk untuk memasukkannya secara manual.</string>
     <string name="auto_restart_wifi_summary">Memulai ulang Wi-Fi sendiri jika WiFi Direct macet. Perlu root atau ADB lokal.</string>
     <string name="auto_restart_wifi_description">Mematikan dan menyalakan Wi-Fi sendiri jika WiFi Direct macet, yang bisa terjadi setelah aplikasi ditutup di tengah sesi. Perlu root atau ADB lokal. Tidak pernah berjalan selama sesi.</string>
+    <string name="connection_issue_banner_wifi_direct_restarts_unit">Android di unit ini dimulai ulang saat ponsel Anda terhubung ke jaringan Wi-Fi Direct-nya. Ketuk untuk memakai hotspot unit ini.</string>
     <string name="connection_issue_banner_wifi_direct_refused">Unit ini tidak dapat membuat jaringan Wi-Fi Direct untuk ponsel Anda. Coba putuskan dari Wi-Fi lain, atau ketuk untuk memakai hotspot unit ini.</string>
     <string name="connection_issue_banner_wifi_direct_cycled">Aplikasi lain terus mematikan Wi-Fi Direct, biasanya aplikasi proyeksi bawaan seperti ZLink atau CarLife. Nonaktifkan aplikasi itu, atau ketuk untuk memakai hotspot.</string>
     <string name="connection_issue_banner_wifi_radio_off">Wi-Fi unit ini mati, dan Android tidak mengizinkan aplikasi menyalakannya. Nyalakan Wi-Fi, atau ketuk untuk memakai hotspot unit ini.</string>
@@ -1737,9 +1747,9 @@
     <string name="native_driver_selection_mode_off">Dinonaktifkan</string>
     <string name="native_driver_selection_mode_auto">Otomatis</string>
     <string name="native_driver_selection_mode_always">Selalu Tanya</string>
-    <string name="native_driver_selection_help">Memilih kapan aplikasi bertanya ponsel mana yang dipakai. Dinonaktifkan: tidak pernah bertanya, dan tombol WiFi menyambung ke ponsel yang paling mungkin. Otomatis: bertanya hanya jika ada lebih dari satu ponsel yang dipasangkan. Jika satu ponsel tersambung lewat Bluetooth, atau hanya satu ponsel yang dikenal, ponsel itu dipakai. Selalu Tanya: bertanya setiap kali mulai jika ada lebih dari satu ponsel dipasangkan. Selama daftar terbuka, tidak ada ponsel yang tersambung sampai Anda memilih satu atau hitung mundur berakhir. Jika dua ponsel tersambung, yang paling mungkin adalah yang lebih tinggi di daftar ponsel.</string>
+    <string name="native_driver_selection_help">Memilih kapan aplikasi bertanya ponsel mana yang dipakai. Dinonaktifkan: tidak pernah bertanya, dan tombol WiFi menyambung ke ponsel yang paling mungkin. Otomatis: bertanya hanya jika ada lebih dari satu ponsel yang dipasangkan. Jika satu ponsel tersambung lewat Bluetooth, atau hanya satu ponsel yang dikenal, ponsel itu dipakai. Selalu Tanya: bertanya setiap kali mulai, bahkan jika hanya satu ponsel dipasangkan, dan menunggu pilihan Anda tanpa hitung mundur. Tidak ada ponsel yang tersambung sampai Anda memilih satu. Jika dua ponsel tersambung, yang paling mungkin adalah yang lebih tinggi di daftar ponsel.</string>
     <string name="native_driver_selection_timeout">Hitung Mundur Hubungkan Otomatis</string>
-    <string name="native_driver_selection_timeout_help">Saat daftar driver terbuka, daftar menghitung mundur lalu tersambung ke ponsel yang paling mungkin. Ini mengatur hitungan mundurnya, dari 3 hingga 30 detik. Ketuk sebuah ponsel sebelum waktu habis untuk memilihnya sendiri.</string>
+    <string name="native_driver_selection_timeout_help">Pada Otomatis, saat daftar driver terbuka, daftar menghitung mundur lalu tersambung ke ponsel yang paling mungkin. Ini mengatur hitungan mundurnya, dari 3 hingga 30 detik. Ketuk sebuah ponsel sebelum waktu habis untuk memilihnya sendiri. Selalu Tanya tidak memakai hitung mundur.</string>
     <string name="switch_driver">Ganti Ponsel</string>
     <string name="driver_device_connected">Di dalam kendaraan / Terhubung</string>
     <string name="driver_device_paired">Disandingkan</string>
@@ -2138,4 +2148,13 @@
     <string name="home_action_connect_carplay_usb">Periksa koneksi USB</string>
     <string name="carplay_connecting">Menghubungkan ke Apple CarPlay…</string>
     <string name="exit_dialog_title_carplay">Keluar dari Apple CarPlay?</string>
+    <string name="mic_preferred_device">Perangkat Mikrofon</string>
+    <string name="mic_preferred_device_help">Pilih input mikrofon tertentu (seperti headset Bluetooth, mikrofon USB, atau mikrofon bawaan). Jika perangkat yang dipilih tidak terhubung, Open Headunit otomatis kembali ke mikrofon default sistem.</string>
+    <string name="mic_device_auto">Otomatis (Default Sistem)</string>
+    <string name="mic_device_not_connected">%1$s (tidak terhubung — pakai default)</string>
+    <string name="mic_device_type_bt_sco">Bluetooth</string>
+    <string name="mic_device_type_bt_le">Bluetooth LE</string>
+    <string name="mic_device_type_usb">USB</string>
+    <string name="mic_device_type_wired">Headset Kabel</string>
+    <string name="mic_device_type_builtin">Bawaan</string>
 </resources>

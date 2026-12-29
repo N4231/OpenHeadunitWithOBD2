@@ -105,6 +105,12 @@
     <string name="threshold_brightness_hint">Tmavý režim se aktivuje, když je jas obrazovky pod touto hodnotou. Android hlásí jas jako 0–255, ale skutečný rozsah se může lišit podle zařízení. Možná budete muset experimentovat, abyste našli správnou prahovou hodnotu pro vaše zařízení.</string>
     <string name="current_light_reading">Aktuální osvětlení: %d lx</string>
     <string name="enable_fine_lux_control">Jemné ovládání (0–100 Lux)</string>
+    <string name="light_sensor_hysteresis_title">Hystereze</string>
+    <string name="light_sensor_hysteresis_help">Rezerva nad prahem před návratem do denního režimu (zabraňuje blikání)</string>
+    <string name="light_sensor_hysteresis_hint">Dodatečná světelná rezerva potřebná pro návrat do denního režimu. Vyšší hodnoty omezují blikání při proměnlivém počasí.</string>
+    <string name="light_sensor_delay_title">Zpoždění přepnutí</string>
+    <string name="light_sensor_delay_help">Jak dlouho musí světlo zůstat za prahem před přepnutím</string>
+    <string name="light_sensor_delay_hint">Čekací doba v sekundách před přepnutím mezi denním a nočním režimem.</string>
     <string name="car_signal_calibration_info_format">Aktuální car_mode: %1$d. Mapování: %2$s.</string>
     <string name="car_signal_mapping_default">0 = Den, nenulová hodnota = Noc</string>
     <string name="car_signal_mapping_inverted">0 = Noc, nenulová hodnota = Den</string>
@@ -1053,7 +1059,7 @@
     <string name="settings_search_clear">Vymazat hledání</string>
     <string name="settings_search_no_results">Žádné nastavení neodpovídá „%1$s“.</string>
     <string name="connection_mode">Režim připojení</string>
-    <string name="connection_mode_help">Určuje, jak se tato jednotka připojuje k telefonu: USB, Wi-Fi, Samostatný režim nebo jejich kombinace. Domovská obrazovka a nastavení zobrazují jen možnosti pro vybrané způsoby. Pokud není vybráno Wi-Fi, aplikace na pozadí nespouští bezdrátové připojení.</string>
+    <string name="connection_mode_help">Určuje, jak se tato jednotka připojuje k telefonu: USB, Wi-Fi, Samostatný režim nebo jejich kombinace. Domovská obrazovka a nastavení zobrazují jen možnosti pro vybrané způsoby. Pokud není vybráno Wi-Fi, aplikace na pozadí nespouští bezdrátové připojení. Pokud není vybráno USB, aplikace automaticky nepřipojí telefon zapojený do portu. Bezdrátový adaptér na portu USB vyžaduje vybrané USB.</string>
     <string name="connection_kind_usb_cable">USB kabel (přímé připojení)</string>
     <string name="connection_kind_usb_wireless_adapter">Bezdrátový USB adaptér</string>
     <string name="connection_kind_wifi">Wi-Fi</string>
@@ -1146,6 +1152,9 @@
     <string name="dpi_row_auto_format">Automaticky: %1$d (%2$dx%3$d dp)</string>
     <string name="dpi_row_clamped_format">%1$d, odesláno jako %2$d (%3$dx%4$d dp)</string>
     <string name="dpi_clamped_note">Android Auto vyžaduje plochu alespoň 748x450 dp, proto se místo %1$d DPI odešle %2$d.</string>
+    <string name="dpi_clamped_note_portrait">Na výšku Google Maps v Android Auto ignoruje dotyky na ploše užší než 730 dp, proto se místo %1$d DPI odešle %2$d.</string>
+    <string name="dpi_portrait_override_note">Odesláno jako %1$d DPI. Na výšku nad %2$d DPI Mapy Google v Android Auto nereagují na dotyk a karta médií pod mapou zmizí.</string>
+    <string name="dpi_layout_above_cap">Nad limitem dotyku</string>
     <string name="dpi_floor_override_note">Odešle se %1$d DPI, jak je vybráno. Nad %2$d DPI je plocha menší než 748x450 dp, které Android Auto vyžaduje, a může se zobrazit zjednodušené rozvržení.</string>
     <string name="onb_conn_usb_label">USB (nebo adaptér)</string>
     <string name="onb_connection_self_detail">Samostatný režim spouští Android Auto v tomto zařízení bez připojení telefonu.</string>
@@ -1392,6 +1401,7 @@
     <string name="use_system_hotspot">Použít systémový hotspot</string>
     <string name="use_system_hotspot_summary">Vypnuto: aplikace spustí vlastní hotspot a nepotřebuje žádné nastavení.</string>
     <string name="use_system_hotspot_help">Vypnuto: v Androidu 8 a novějším aplikace spustí vlastní místní hotspot a nic se nemusí nastavovat. Řádky názvu, hesla, rozhraní a kanálu pak nic nedělají, proto jsou skryté. Vaše hodnoty zůstanou uložené. Zapnuto: aplikace používá hotspot autorádia jako dřív a název, heslo a rozhraní můžete nastavit ručně.</string>
+    <string name="connection_issue_banner_wifi_direct_restarts_unit">Android na této jednotce se restartoval, zatímco byl váš telefon v její síti Wi-Fi Direct. Klepnutím použijte její hotspot.</string>
     <string name="connection_issue_banner_wifi_direct_refused">Tato jednotka nemohla vytvořit síť Wi-Fi Direct pro váš telefon. Zkuste ji odpojit od jiné sítě Wi-Fi, nebo klepnutím použijte její hotspot.</string>
     <string name="connection_issue_banner_wifi_direct_cycled">Jiná aplikace stále vypíná Wi-Fi Direct, obvykle jde o předinstalovanou aplikaci pro zrcadlení jako ZLink nebo CarLife. Zakažte ji, nebo klepnutím použijte hotspot.</string>
     <string name="connection_issue_banner_hotspot_config">Tato jednotka neposkytne aplikaci název a heslo hotspotu. Klepnutím je zadejte ručně.</string>
@@ -1529,9 +1539,9 @@
     <string name="native_driver_selection_mode_off">Vypnuto</string>
     <string name="native_driver_selection_mode_auto">Automaticky</string>
     <string name="native_driver_selection_mode_always">Vždy se ptát</string>
-    <string name="native_driver_selection_help">Určuje, kdy se aplikace zeptá, který telefon použít. Vypnuto: nikdy se nezeptá a tlačítko WiFi připojí nejpravděpodobnější telefon. Automaticky: zeptá se, jen když je spárováno více telefonů. Pokud je přes Bluetooth připojen jeden telefon nebo je znám jediný telefon, použije ten. Vždy se ptát: zeptá se při každém spuštění, když je spárováno více telefonů. Dokud je seznam otevřený, žádný telefon se nepřipojí, dokud nějaký nevyberete nebo neskončí odpočet. Jsou-li připojeny dva telefony, nejpravděpodobnější je ten výše v seznamu telefonů.</string>
+    <string name="native_driver_selection_help">Určuje, kdy se aplikace zeptá, který telefon použít. Vypnuto: nikdy se nezeptá a tlačítko WiFi připojí nejpravděpodobnější telefon. Automaticky: zeptá se, jen když je spárováno více telefonů. Pokud je přes Bluetooth připojen jeden telefon nebo je znám jediný telefon, použije ten. Vždy se ptát: zeptá se při každém spuštění, i když je spárován jen jeden telefon, a čeká na vaši volbu bez odpočtu. Žádný telefon se nepřipojí, dokud jej nevyberete. Jsou-li připojeny dva telefony, nejpravděpodobnější je ten výše v seznamu telefonů.</string>
     <string name="native_driver_selection_timeout">Odpočet automatického připojení</string>
-    <string name="native_driver_selection_timeout_help">Když se otevře seznam řidičů, odpočítává a poté se připojí k nejpravděpodobnějšímu telefonu. Zde nastavíte odpočet, od 3 do 30 sekund. Klepnutím na telefon před koncem ho vyberete sami.</string>
+    <string name="native_driver_selection_timeout_help">V režimu Automaticky, když se otevře seznam řidičů, odpočítává a poté se připojí k nejpravděpodobnějšímu telefonu. Zde nastavíte odpočet, od 3 do 30 sekund. Klepnutím na telefon před koncem ho vyberete sami. Režim Vždy se ptát odpočet nemá.</string>
     <string name="switch_driver">Přepnout telefon</string>
     <string name="driver_device_connected">Ve vozidle / Připojeno</string>
     <string name="driver_device_paired">Spárováno</string>
@@ -2091,4 +2101,13 @@
     <string name="home_action_connect_carplay_usb">Zkontrolovat USB připojení</string>
     <string name="carplay_connecting">Připojování k Apple CarPlay…</string>
     <string name="exit_dialog_title_carplay">Ukončit Apple CarPlay?</string>
+    <string name="mic_preferred_device">Zařízení mikrofonu</string>
+    <string name="mic_preferred_device_help">Vyberte konkrétní vstup mikrofonu (např. Bluetooth headset, USB mikrofon nebo vestavěný mikrofon). Pokud vybrané zařízení není připojeno, Open Headunit se automaticky přepne na výchozí mikrofon systému.</string>
+    <string name="mic_device_auto">Automaticky (výchozí systému)</string>
+    <string name="mic_device_not_connected">%1$s (nepřipojeno — používá se výchozí)</string>
+    <string name="mic_device_type_bt_sco">Bluetooth</string>
+    <string name="mic_device_type_bt_le">Bluetooth LE</string>
+    <string name="mic_device_type_usb">USB</string>
+    <string name="mic_device_type_wired">Drátová sluchátka</string>
+    <string name="mic_device_type_builtin">Vestavěný</string>
 </resources>

@@ -105,6 +105,12 @@
     <string name="threshold_brightness_hint">Modul întunecat se activează când luminozitatea ecranului este sub această valoare. Android raportează luminozitatea ca 0–255, dar intervalul real poate varia în funcție de dispozitiv. Poate fi nevoie să încerci mai multe valori pentru a găsi pragul potrivit pentru dispozitivul tău.</string>
     <string name="current_light_reading">Lumină actuală: %d Lux</string>
     <string name="enable_fine_lux_control">Control fin (0–100 Lux)</string>
+    <string name="light_sensor_hysteresis_title">Histerezis</string>
+    <string name="light_sensor_hysteresis_help">Marjă peste prag înainte de revenirea la modul de zi (previne pâlpâirea)</string>
+    <string name="light_sensor_hysteresis_hint">Marjă suplimentară de lumină necesară pentru revenirea la modul de zi. Valori mai mari reduc pâlpâirea pe vreme schimbătoare.</string>
+    <string name="light_sensor_delay_title">Întârziere la comutare</string>
+    <string name="light_sensor_delay_help">Cât timp lumina trebuie să rămână dincolo de prag înainte de comutare</string>
+    <string name="light_sensor_delay_hint">Timp de așteptare în secunde înainte de comutarea între modul de zi și cel de noapte.</string>
     <string name="car_signal_calibration_info_format">car_mode curent: %1$d. Mapare: %2$s.</string>
     <string name="car_signal_mapping_default">0 = Zi, diferit de zero = Noapte</string>
     <string name="car_signal_mapping_inverted">0 = Noapte, diferit de zero = Zi</string>
@@ -1053,7 +1059,7 @@
     <string name="settings_search_clear">Șterge căutarea</string>
     <string name="settings_search_no_results">Nicio setare nu corespunde cu „%1$s”.</string>
     <string name="connection_mode">Mod de conectare</string>
-    <string name="connection_mode_help">Alege cum se conectează această unitate la telefon: USB, Wi-Fi, Mod autonom sau orice combinație. Ecranul principal și setările arată doar opțiunile pentru modurile alese. Dacă Wi-Fi nu este ales, aplicația nu pornește conexiunea wireless în fundal.</string>
+    <string name="connection_mode_help">Alege cum se conectează această unitate la telefon: USB, Wi-Fi, Mod autonom sau orice combinație. Ecranul principal și setările arată doar opțiunile pentru modurile alese. Dacă Wi-Fi nu este ales, aplicația nu pornește conexiunea wireless în fundal. Dacă USB nu este ales, aplicația nu conectează singură un telefon introdus în port. Un adaptor wireless în portul USB necesită alegerea USB.</string>
     <string name="connection_kind_usb_cable">Cablu USB (direct)</string>
     <string name="connection_kind_usb_wireless_adapter">Adaptor wireless USB</string>
     <string name="connection_kind_wifi">Wi-Fi</string>
@@ -1146,6 +1152,9 @@
     <string name="dpi_row_auto_format">Automat: %1$d (%2$dx%3$d dp)</string>
     <string name="dpi_row_clamped_format">%1$d, trimis ca %2$d (%3$dx%4$d dp)</string>
     <string name="dpi_clamped_note">Android Auto necesită o suprafață de cel puțin 748x450 dp, așa că %1$d DPI se trimite ca %2$d.</string>
+    <string name="dpi_clamped_note_portrait">În modul portret, Google Maps din Android Auto ignoră atingerea pe o suprafață mai îngustă de 730 dp, așa că %1$d DPI se trimite ca %2$d.</string>
+    <string name="dpi_portrait_override_note">Trimis ca %1$d DPI. În portret peste %2$d DPI, Google Maps în Android Auto nu primește atingeri, iar cardul media de sub hartă dispare.</string>
+    <string name="dpi_layout_above_cap">Peste limita de atingere</string>
     <string name="dpi_floor_override_note">%1$d DPI se trimite așa cum a fost ales. Peste %2$d DPI suprafața este mai mică decât cei 748x450 dp de care are nevoie Android Auto și poate apărea o aranjare redusă.</string>
     <string name="onb_conn_usb_label">USB (sau adaptor)</string>
     <string name="onb_connection_self_detail">Modul autonom rulează Android Auto pe acest dispozitiv fără a conecta un telefon.</string>
@@ -1388,6 +1397,7 @@
     <string name="use_system_hotspot">Folosește hotspotul sistemului</string>
     <string name="use_system_hotspot_summary">Dezactivat: aplicația pornește propriul hotspot și nu necesită configurare.</string>
     <string name="use_system_hotspot_help">Dezactivat: pe Android 8 și versiuni ulterioare, aplicația pornește propriul hotspot local și nu trebuie configurat nimic. Rândurile pentru nume, parolă, interfață și canal nu au atunci niciun efect, deci sunt ascunse. Valorile dvs. rămân salvate. Activat: aplicația folosește hotspotul acestei unități ca înainte, iar numele, parola și interfața le puteți seta manual.</string>
+    <string name="connection_issue_banner_wifi_direct_restarts_unit">Android de pe această unitate a repornit cât timp telefonul era în rețeaua ei WiFi Direct. Atingeți pentru a folosi hotspotul ei.</string>
     <string name="connection_issue_banner_wifi_direct_refused">Această unitate nu a putut crea rețeaua WiFi Direct pentru telefon. Încercați să o deconectați de la alt WiFi sau atingeți pentru a folosi hotspotul ei.</string>
     <string name="connection_issue_banner_wifi_direct_cycled">O altă aplicație oprește întruna WiFi Direct, de obicei o aplicație de proiecție preinstalată, precum ZLink sau CarLife. Dezactivați-o sau atingeți pentru a folosi hotspotul.</string>
     <string name="connection_issue_banner_hotspot_config">Această unitate nu partajează numele și parola hotspotului cu aplicația. Atingeți pentru a le introduce manual.</string>
@@ -1525,9 +1535,9 @@
     <string name="native_driver_selection_mode_off">Dezactivat</string>
     <string name="native_driver_selection_mode_auto">Automat</string>
     <string name="native_driver_selection_mode_always">Întreabă mereu</string>
-    <string name="native_driver_selection_help">Alege când întreabă aplicația ce telefon să folosească. Dezactivat: nu întreabă niciodată, iar butonul WiFi conectează telefonul cel mai probabil. Automat: întreabă doar dacă sunt asociate mai multe telefoane. Cu un singur telefon conectat prin Bluetooth sau un singur telefon cunoscut, îl folosește pe acela. Întreabă mereu: întreabă la fiecare pornire dacă sunt asociate mai multe telefoane. Cât timp lista este deschisă, niciun telefon nu se conectează până alegeți unul sau se termină numărătoarea inversă. Dacă două telefoane sunt conectate, cel mai probabil este cel mai sus în lista de telefoane.</string>
+    <string name="native_driver_selection_help">Alege când întreabă aplicația ce telefon să folosească. Dezactivat: nu întreabă niciodată, iar butonul WiFi conectează telefonul cel mai probabil. Automat: întreabă doar dacă sunt asociate mai multe telefoane. Cu un singur telefon conectat prin Bluetooth sau un singur telefon cunoscut, îl folosește pe acela. Întreabă mereu: întreabă la fiecare pornire, chiar și cu un singur telefon asociat, și așteaptă alegerea dvs. fără numărătoare inversă. Niciun telefon nu se conectează până alegeți unul. Dacă două telefoane sunt conectate, cel mai probabil este cel mai sus în lista de telefoane.</string>
     <string name="native_driver_selection_timeout">Numărătoare inversă conectare automată</string>
-    <string name="native_driver_selection_timeout_help">Când se deschide lista de telefoane, ea numără invers și apoi se conectează la cel mai probabil telefon. Aici stabilești numărătoarea inversă, de la 3 la 30 de secunde. Atinge un telefon înainte de final ca să-l alegi singur.</string>
+    <string name="native_driver_selection_timeout_help">În modul Automat, când se deschide lista de telefoane, ea numără invers și apoi se conectează la cel mai probabil telefon. Aici stabilești numărătoarea inversă, de la 3 la 30 de secunde. Atinge un telefon înainte de final ca să-l alegi singur. Întreabă mereu nu are numărătoare inversă.</string>
     <string name="switch_driver">Schimbă telefonul</string>
     <string name="driver_device_connected">În vehicul / Conectat</string>
     <string name="driver_device_paired">Asociat</string>
@@ -2089,4 +2099,13 @@
     <string name="home_action_connect_carplay_usb">Verifică conexiunea USB</string>
     <string name="carplay_connecting">Se conectează la Apple CarPlay…</string>
     <string name="exit_dialog_title_carplay">Ieși din Apple CarPlay?</string>
+    <string name="mic_preferred_device">Dispozitiv microfon</string>
+    <string name="mic_preferred_device_help">Alege o intrare specifică de microfon (de ex. cască Bluetooth, microfon USB sau microfon încorporat). Dacă dispozitivul ales nu este conectat, Open Headunit revine automat la microfonul implicit al sistemului.</string>
+    <string name="mic_device_auto">Automat (implicit de sistem)</string>
+    <string name="mic_device_not_connected">%1$s (neconectat — se folosește implicit)</string>
+    <string name="mic_device_type_bt_sco">Bluetooth</string>
+    <string name="mic_device_type_bt_le">Bluetooth LE</string>
+    <string name="mic_device_type_usb">USB</string>
+    <string name="mic_device_type_wired">Căști cu fir</string>
+    <string name="mic_device_type_builtin">Încorporat</string>
 </resources>

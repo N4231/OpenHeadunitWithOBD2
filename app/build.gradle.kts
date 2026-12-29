@@ -94,8 +94,8 @@ android {
         applicationId = "com.n4231.openheadunitwithobd2"
         minSdk = 16
         targetSdk = 36
-        versionCode = 133
-        versionName = "4.2.2-withOBD2"
+        versionCode = 134
+        versionName = "4.2.3-withOBD2"
         setProperty("archivesBaseName", "${applicationId}_${versionName}")
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         multiDexEnabled = true

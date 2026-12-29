@@ -105,6 +105,12 @@
     <string name="threshold_brightness_hint">Тёмный режим активируется, когда яркость экрана ниже этого значения. Android сообщает яркость как 0–255, но фактический диапазон может отличаться в зависимости от устройства. Возможно, вам придётся поэкспериментировать, чтобы найти подходящий порог для вашего устройства.</string>
     <string name="current_light_reading">Освещённость: %d лк</string>
     <string name="enable_fine_lux_control">Точная настройка (0–100 лк)</string>
+    <string name="light_sensor_hysteresis_title">Гистерезис</string>
+    <string name="light_sensor_hysteresis_help">Запас выше порога перед возвратом в дневной режим (предотвращает мерцание)</string>
+    <string name="light_sensor_hysteresis_hint">Дополнительный запас освещённости для возврата в дневной режим. Более высокие значения уменьшают мерцание при переменной погоде.</string>
+    <string name="light_sensor_delay_title">Задержка переключения</string>
+    <string name="light_sensor_delay_help">Как долго освещённость должна оставаться за порогом перед переключением</string>
+    <string name="light_sensor_delay_hint">Время ожидания в секундах перед переключением между дневным и ночным режимом.</string>
     <string name="car_signal_calibration_info_format">Текущее значение car_mode: %1$d. Сопоставление: %2$s.</string>
     <string name="car_signal_mapping_default">0 = День, ненулевое = Ночь</string>
     <string name="car_signal_mapping_inverted">0 = Ночь, ненулевое = День</string>
@@ -1079,7 +1085,7 @@ Open Headunit предоставляется «как есть» без каки
     <string name="settings_search_clear">Очистить поиск</string>
     <string name="settings_search_no_results">Нет настроек по запросу «%1$s».</string>
     <string name="connection_mode">Режим подключения</string>
-    <string name="connection_mode_help">Выбирает, как это устройство подключается к телефону: USB, Wi-Fi, автономный режим или любое сочетание. Главный экран и настройки показывают только варианты для выбранных способов. Если Wi-Fi не выбран, приложение не запускает беспроводное подключение в фоне.</string>
+    <string name="connection_mode_help">Выбирает, как это устройство подключается к телефону: USB, Wi-Fi, автономный режим или любое сочетание. Главный экран и настройки показывают только варианты для выбранных способов. Если Wi-Fi не выбран, приложение не запускает беспроводное подключение в фоне. Если USB не выбран, приложение не подключает вставленный в порт телефон автоматически. Для беспроводного адаптера в USB-порту нужно выбрать USB.</string>
     <string name="connection_kind_usb_cable">USB-кабель (напрямую)</string>
     <string name="connection_kind_usb_wireless_adapter">Беспроводной USB-адаптер</string>
     <string name="connection_kind_wifi">WiFi</string>
@@ -1172,6 +1178,9 @@ Open Headunit предоставляется «как есть» без каки
     <string name="dpi_row_auto_format">Автоматически: %1$d (%2$dx%3$d dp)</string>
     <string name="dpi_row_clamped_format">%1$d, отправляется как %2$d (%3$dx%4$d dp)</string>
     <string name="dpi_clamped_note">Android Auto требуется холст не менее 748x450 dp, поэтому %1$d DPI отправляется как %2$d.</string>
+    <string name="dpi_clamped_note_portrait">В портретной ориентации Google Maps в Android Auto игнорирует касания на холсте уже 730 dp, поэтому %1$d DPI отправляется как %2$d.</string>
+    <string name="dpi_portrait_override_note">Отправляется как %1$d DPI. В портретной ориентации выше %2$d DPI Google Maps в Android Auto не принимает касания, а карточка медиа под картой пропадает.</string>
+    <string name="dpi_layout_above_cap">Выше предела касания</string>
     <string name="dpi_floor_override_note">%1$d DPI отправляется так, как выбрано. Выше %2$d DPI холст меньше, чем нужно Android Auto (748x450 dp), и может появиться упрощённый макет.</string>
     <string name="onb_conn_usb_label">USB (или адаптер)</string>
     <string name="onb_connection_self_detail">Автономный режим запускает Android Auto на этом устройстве без телефона.</string>
@@ -1417,6 +1426,7 @@ Open Headunit предоставляется «как есть» без каки
     <string name="use_system_hotspot">Использовать точку доступа системы</string>
     <string name="use_system_hotspot_summary">Выключено: приложение запускает собственную точку доступа, настройка не нужна.</string>
     <string name="use_system_hotspot_help">Выключено: в Android 8 и новее приложение запускает собственную локальную точку доступа, и настраивать ничего не нужно. Строки имени, пароля, интерфейса и канала тогда ни на что не влияют, поэтому они скрыты. Ваши значения остаются сохранёнными. Включено: приложение использует точку доступа этого устройства, как раньше, а имя, пароль и интерфейс можно задать вручную.</string>
+    <string name="connection_issue_banner_wifi_direct_restarts_unit">Android на этом устройстве перезапустился, пока телефон был в его сети WiFi Direct. Нажмите, чтобы использовать точку доступа.</string>
     <string name="connection_issue_banner_wifi_direct_refused">Это устройство не смогло создать сеть WiFi Direct для телефона. Попробуйте отключить его от другой сети Wi-Fi или нажмите, чтобы использовать точку доступа.</string>
     <string name="connection_issue_banner_wifi_direct_cycled">Другое приложение постоянно выключает WiFi Direct, обычно это предустановленное приложение для проекции, например ZLink или CarLife. Отключите его или нажмите, чтобы использовать точку доступа.</string>
     <string name="connection_issue_banner_hotspot_config">Это устройство не передаёт приложению имя и пароль точки доступа. Нажмите, чтобы ввести их вручную.</string>
@@ -1554,9 +1564,9 @@ Open Headunit предоставляется «как есть» без каки
     <string name="native_driver_selection_mode_off">Отключено</string>
     <string name="native_driver_selection_mode_auto">Авто</string>
     <string name="native_driver_selection_mode_always">Всегда спрашивать</string>
-    <string name="native_driver_selection_help">Определяет, когда приложение спрашивает, какой телефон использовать. Отключено: не спрашивает, а кнопка WiFi подключает наиболее вероятный телефон. Авто: спрашивает, только если сопряжено больше одного телефона. Если по Bluetooth подключён один телефон или известен только один, используется он. Всегда спрашивать: спрашивает при каждом запуске, если сопряжено несколько телефонов. Пока список открыт, ни один телефон не подключается, пока вы не выберете телефон или не закончится отсчёт. Если подключены два телефона, наиболее вероятен тот, что выше в списке телефонов.</string>
+    <string name="native_driver_selection_help">Определяет, когда приложение спрашивает, какой телефон использовать. Отключено: не спрашивает, а кнопка WiFi подключает наиболее вероятный телефон. Авто: спрашивает, только если сопряжено больше одного телефона. Если по Bluetooth подключён один телефон или известен только один, используется он. Всегда спрашивать: спрашивает при каждом запуске, даже если сопряжён один телефон, и ждёт вашего выбора без отсчёта. Пока вы не выберете телефон, ни один не подключается. Если подключены два телефона, наиболее вероятен тот, что выше в списке телефонов.</string>
     <string name="native_driver_selection_timeout">Таймер автоподключения</string>
-    <string name="native_driver_selection_timeout_help">Когда открывается список ведущих устройств, идёт обратный отсчёт, после чего подключается наиболее вероятный телефон. Здесь задаётся отсчёт от 3 до 30 секунд. Нажмите на телефон до конца отсчёта, чтобы выбрать его самостоятельно.</string>
+    <string name="native_driver_selection_timeout_help">В режиме «Авто», когда открывается список ведущих устройств, идёт обратный отсчёт, после чего подключается наиболее вероятный телефон. Здесь задаётся отсчёт от 3 до 30 секунд. Нажмите на телефон до конца отсчёта, чтобы выбрать его самостоятельно. В режиме «Всегда спрашивать» отсчёта нет.</string>
     <string name="switch_driver">Переключить телефон</string>
     <string name="driver_device_connected">В автомобиле / Подключён</string>
     <string name="driver_device_paired">Сопряжён</string>
@@ -2132,4 +2142,13 @@ Open Headunit предоставляется «как есть» без каки
     <string name="home_action_connect_carplay_usb">Проверить USB-подключение</string>
     <string name="carplay_connecting">Подключение к Apple CarPlay…</string>
     <string name="exit_dialog_title_carplay">Выйти из Apple CarPlay?</string>
+    <string name="mic_preferred_device">Устройство микрофона</string>
+    <string name="mic_preferred_device_help">Выберите конкретный микрофонный вход (например, Bluetooth-гарнитуру, USB-микрофон или встроенный микрофон). Если выбранное устройство не подключено, Open Headunit автоматически вернётся к системному микрофону по умолчанию.</string>
+    <string name="mic_device_auto">Автоматически (по умолчанию)</string>
+    <string name="mic_device_not_connected">%1$s (не подключено — используется по умолчанию)</string>
+    <string name="mic_device_type_bt_sco">Bluetooth</string>
+    <string name="mic_device_type_bt_le">Bluetooth LE</string>
+    <string name="mic_device_type_usb">USB</string>
+    <string name="mic_device_type_wired">Проводная гарнитура</string>
+    <string name="mic_device_type_builtin">Встроенный</string>
 </resources>
